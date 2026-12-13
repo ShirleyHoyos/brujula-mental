@@ -22,7 +22,7 @@ const showProfessionalSelect = professionals.length > 1;
     <p class="eyebrow-psikia">Reserva directa</p>
     <h2 class="mt-1 text-3xl font-normal text-sage">Solicita tu primera cita</h2>
     <p class="mt-1.5 text-sm text-sage-muted">
-      Completa estos datos breves y abriremos tu consulta lista en WhatsApp Business para confirmar horario.
+      Completa estos datos para preparar tu consulta en WhatsApp. Te responderé con los horarios disponibles.
     </p>
   </div>
 
@@ -63,10 +63,10 @@ const showProfessionalSelect = professionals.length > 1;
         name="service"
         class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
       >
+        <option value="Consulta general / Orientación inicial">Consulta general / Orientación inicial</option>
         {services.map((service) => (
-          <option value={service.data.title}>{service.data.title}</option>
+          <option value={service.data.title} data-service-id={service.id}>{service.data.title}</option>
         ))}
-        <option value="Consulta general / Orientación inicial">Otro motivo / Orientación inicial</option>
       </select>
     </div>
 
@@ -103,7 +103,7 @@ const showProfessionalSelect = professionals.length > 1;
     </div>
 
     <div>
-      <label for="bf-channel" class="mb-1.5 block text-sm font-medium text-ink">¿Cómo nos conociste?</label>
+      <label for="bf-channel" class="mb-1.5 block text-sm font-medium text-ink">¿Cómo conociste Brújula Mental?</label>
       <select
         id="bf-channel"
         name="channel"
@@ -162,6 +162,13 @@ const showProfessionalSelect = professionals.length > 1;
   const copyLabel = document.getElementById('copy-label');
   const copyIcon = document.getElementById('copy-icon');
   const copiedIcon = document.getElementById('copied-icon');
+
+  const requestedService = new URLSearchParams(window.location.search).get('servicio');
+  const serviceField = form?.querySelector<HTMLSelectElement>('select[name="service"]');
+  if (requestedService && serviceField) {
+    const option = Array.from(serviceField.options).find(item => item.dataset.serviceId === requestedService);
+    if (option) serviceField.value = option.value;
+  }
 
   function buildMessage(): string {
     if (!form) return '';

@@ -7,6 +7,7 @@ const professionals = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/professionals' }),
   schema: z.object({
     name: z.string(),
+    displayName: z.string().optional(),
     role: z.string(),
     colegiatura: z.string(),
     headline: z.string(),

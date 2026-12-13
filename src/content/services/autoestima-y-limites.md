@@ -16,7 +16,7 @@ active: true
 
 Decir "sí" a todo por miedo a decepcionar suele terminar en resentimiento y agotamiento. En consulta exploramos de dónde vienen esas exigencias y practicamos formas claras y respetuosas de poner límites.
 
-### Qué trabajamos en sesión
+### Qué puedes trabajar en sesión
 
 - Reconocer tus necesidades y prioridades sin sentir culpa.
 - Manejar conversaciones difíciles con calma y firmeza.

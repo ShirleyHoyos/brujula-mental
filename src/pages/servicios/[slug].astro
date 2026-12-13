@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { ArrowLeft, CheckCircle2, Clock, Users } from 'lucide-astro';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock, Users } from 'lucide-astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WhatsAppButton from '../../components/WhatsAppButton.astro';
 import { siteConfig } from '../../data/site';
@@ -108,11 +108,20 @@ const serviceJsonLd = {
             </div>
 
             <div class="space-y-2.5">
+              <a
+                href={sitePath(`/agendar?servicio=${encodeURIComponent(service.id)}`)}
+                class="psikia-btn w-full bg-sage text-cream hover:bg-sage-hover"
+              >
+                <span>Agendar este servicio</span>
+                <span class="psikia-btn-chip bg-cream text-sage" aria-hidden="true">
+                  <ArrowUpRight class="h-4 w-4" />
+                </span>
+              </a>
               <WhatsAppButton
                 label="Consultar modalidad virtual"
                 service={service.data.title}
                 modality="Virtual"
-                variant="primary"
+                variant="outline"
                 trackLabel="whatsapp_service_virtual"
                 source={`Servicio: ${service.data.title}`}
                 class="w-full"

@@ -47,7 +47,7 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   brandName: 'Brújula Mental',
-  soloPracticeTitle: 'Psicóloga Clínica para Adultos',
+  soloPracticeTitle: 'Psicóloga clínica',
   teamPracticeTitle: 'Equipo de Psicología Clínica',
   tagline: 'Un espacio seguro, cercano y profesional para cuidar tu bienestar emocional.',
   description:

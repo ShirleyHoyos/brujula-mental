@@ -29,7 +29,7 @@ export const faqs: FaqItem[] = [
     category: 'tarifas',
     question: '¿Cuánto dura cada sesión y cuáles son las tarifas?',
     answer:
-      `Las sesiones individuales duran ${siteConfig.sessionDurationDefault} minutos. La tarifa base es de ${siteConfig.sessionRates.virtual} por sesión virtual y ${siteConfig.sessionRates.inPerson} por sesión presencial.`,
+      `Las sesiones individuales duran ${siteConfig.sessionDurationDefault} minutos. La primera consulta tiene la misma tarifa que las siguientes según la modalidad. La tarifa base es de ${siteConfig.sessionRates.virtual} por sesión virtual y ${siteConfig.sessionRates.inPerson} por sesión presencial.`,
   },
   {
     category: 'tarifas',

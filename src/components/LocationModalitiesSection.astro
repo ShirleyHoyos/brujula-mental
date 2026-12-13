@@ -3,21 +3,26 @@ import { Video, MapPin, CalendarClock, ShieldAlert, ExternalLink } from 'lucide-
 import { siteConfig } from '../data/site';
 import WhatsAppButton from './WhatsAppButton.astro';
 
+interface Props {
+  showPricing?: boolean;
+}
+
+const { showPricing = false } = Astro.props;
 const { address, reference, mapsUrl, neighborhood, city, country } = siteConfig.office;
 const districtQuery = new URLSearchParams({ api: '1', query: `${neighborhood}, ${city}, ${country}` });
 const mapHref = mapsUrl || `https://www.google.com/maps/search/?${districtQuery}`;
-const mapLabel = mapsUrl ? 'Abrir en Google Maps' : `Ver ${neighborhood} en Google Maps`;
+const mapLabel = mapsUrl ? 'Abrir en Google Maps' : 'Ver el distrito en Google Maps';
 ---
 
 <section class="py-20 sm:py-28">
   <div class="mx-auto max-w-7xl px-5 sm:px-8">
     <div class="max-w-2xl">
-      <p class="eyebrow-psikia">Dos modalidades</p>
-      <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
-        Virtual o presencial, el mismo cuidado
+      <h2 class="text-4xl font-normal text-sage sm:text-5xl">
+        {showPricing ? 'Modalidades y tarifas' : 'Modalidades y horarios'}
       </h2>
       <p class="mt-3 text-base text-sage-muted">
-        Eliges el formato que mejor se adapte a tu semana manteniendo la misma privacidad y duración clínica.
+        Cada sesión dura {siteConfig.sessionDurationDefault} minutos.
+        {showPricing && ' Estas tarifas se aplican desde la primera consulta.'}
       </p>
     </div>
 
@@ -33,14 +38,16 @@ const mapLabel = mapsUrl ? 'Abrir en Google Maps' : `Ver ${neighborhood} en Goog
               Videollamada privada
             </span>
           </div>
-          <h3 class="text-3xl font-normal text-sage">Sesiones virtuales</h3>
+          <h3 class="text-3xl font-normal text-sage">Sesión virtual</h3>
+          {showPricing && (
+            <p class="mt-3 text-4xl tracking-tight text-sage">
+              {siteConfig.sessionRates.virtual}
+              <span class="ml-2 text-sm text-sage-muted">por sesión</span>
+            </p>
+          )}
           <p class="mt-3 text-sm leading-relaxed text-sage-muted sm:text-base">
-            Conéctate desde tu casa u oficina en un entorno tranquilo, ahorrando traslados y con horarios flexibles.
+            Te enviaré un enlace privado de videollamada cuando confirmemos tu cita.
           </p>
-          <ul class="mt-5 space-y-2 text-sm text-ink/85">
-            <li>• {siteConfig.sessionDurationDefault} minutos por sesión.</li>
-            <li>• Enlace privado enviado al confirmar tu cita.</li>
-          </ul>
         </div>
         <div class="mt-8 border-t border-sand-dark pt-6">
           <WhatsAppButton
@@ -64,13 +71,22 @@ const mapLabel = mapsUrl ? 'Abrir en Google Maps' : `Ver ${neighborhood} en Goog
               {neighborhood}, {city}
             </span>
           </div>
-          <h3 class="text-3xl font-normal text-white">Sesiones presenciales</h3>
+          <h3 class="text-3xl font-normal text-white">Sesión presencial</h3>
+          {showPricing && (
+            <p class="mt-3 text-4xl tracking-tight text-white">
+              {siteConfig.sessionRates.inPerson}
+              <span class="ml-2 text-sm text-cream/80">por sesión</span>
+            </p>
+          )}
           <p class="mt-3 text-sm leading-relaxed text-cream/80 sm:text-base">
             Atención con cita previa, según disponibilidad.
           </p>
           <div class="mt-5 space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
             {address && <p class="font-medium text-white">{address}</p>}
             {reference && <p class="text-xs text-cream/75">{reference}</p>}
+            {!address && (
+              <p class="text-xs text-cream/85">Te compartiré la dirección exacta al confirmar tu cita.</p>
+            )}
             <a
               href={mapHref}
               target="_blank"

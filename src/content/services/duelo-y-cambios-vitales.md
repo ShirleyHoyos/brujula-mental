@@ -18,4 +18,4 @@ No solo atravesamos duelos ante el fallecimiento de un ser querido; también due
 
 ### Cómo te acompaño
 
-Respetamos tus tiempos reales. No buscamos "borrar" el dolor de golpe, sino darte un espacio contenido para elaborarlo y recuperar poco a poco tu estabilidad cotidiana.
+Respeto tu ritmo y te ofrezco un espacio para elaborar la pérdida y retomar poco a poco tus actividades cotidianas.

@@ -3,7 +3,6 @@ title: "¿Cómo saber si es momento de empezar terapia psicológica?"
 description: "Señales cotidianas que indican que conversar con un profesional puede ayudarte a recuperar calma, claridad y bienestar antes de sentirte desbordado."
 pubDate: 2026-11-15
 authorSlug: "shirley-hoyos-cruzado"
-reviewedBySlug: "shirley-hoyos-cruzado"
 tags:
   - "Primera consulta"
   - "Bienestar emocional"

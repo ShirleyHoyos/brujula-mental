@@ -82,11 +82,17 @@ test('Robots y sitemap usan la URL y la ruta de publicación', () => {
 
 test('Los cuatro servicios muestran la duración y las tarifas aprobadas', () => {
   const index = read('servicios/index.html');
+  const home = read('index.html');
+  const booking = read('agendar/index.html');
+  assert.equal([...home.matchAll(/>\s*Modalidades y tarifas\s*<\/h2>/g)].length, 1);
+  assert.match(home, /Estas tarifas se aplican desde la primera consulta/);
+  assert.match(booking, /La primera consulta dura 60 minutos\. Su tarifa es de S\/ 100 en modalidad virtual o S\/ 130 en modalidad presencial/);
   for (const service of services) {
     assert.ok(index.includes(base + '/servicios/' + service));
     const detail = read('servicios/' + service + '/index.html');
     assert.match(detail, />60 minutos<\/span>/);
     assert.match(detail, />S\/ 100<\/span>/);
+    assert.ok(detail.includes(base + '/agendar?servicio=' + service));
     assert.match(detail, />S\/ 130<\/span>/);
   }
 });
@@ -123,27 +129,46 @@ test('Los enlaces y el formulario de citas preparan WhatsApp para el número con
     channel: 'Recomendación',
     notes: 'Consulta de prueba sobre horarios',
   };
-  let submit;
-  let destination;
-  const form = {
-    dataset: { phone: formPhone },
-    reportValidity: () => true,
-    addEventListener: (event, callback) => {
-      if (event === 'submit') submit = callback;
-    },
+  const general = 'Consulta general / Orientación inicial';
+  const serviceField = {
+    value: general,
+    options: [
+      { value: general, dataset: {} },
+      { value: inputs.service, dataset: { serviceId: 'ansiedad-y-estres' } },
+    ],
   };
-  runInNewContext(bookingScript, {
-    document: { getElementById: (id) => id === 'booking-form' ? form : null },
-    FormData: class {
-      get(key) { return inputs[key] ?? null; }
-    },
-    window: { open: (url) => { destination = new URL(url); } },
-  });
-  assert.equal(typeof submit, 'function');
-  submit({ preventDefault() {} });
-  assert.equal(destination?.origin, 'https://wa.me');
-  assert.equal(destination.pathname, '/' + phone);
-  for (const value of Object.values(inputs)) {
-    assert.ok(destination.searchParams.get('text')?.includes(value), 'Falta en el mensaje: ' + value);
+
+  for (const [search, expectedService] of [
+    ['', general],
+    ['?servicio=desconocido', general],
+    ['?servicio=ansiedad-y-estres', inputs.service],
+  ]) {
+    serviceField.value = general;
+    let submit;
+    let destination;
+    const form = {
+      dataset: { phone: formPhone },
+      querySelector: () => serviceField,
+      reportValidity: () => true,
+      addEventListener: (event, callback) => {
+        if (event === 'submit') submit = callback;
+      },
+    };
+    runInNewContext(bookingScript, {
+      URLSearchParams,
+      document: { getElementById: (id) => id === 'booking-form' ? form : null },
+      FormData: class {
+        get(key) { return key === 'service' ? serviceField.value : inputs[key] ?? null; }
+      },
+      window: { location: { search }, open: (url) => { destination = new URL(url); } },
+    });
+    assert.equal(serviceField.value, expectedService);
+    assert.equal(typeof submit, 'function');
+    submit({ preventDefault() {} });
+    assert.equal(destination?.origin, 'https://wa.me');
+    assert.equal(destination.pathname, '/' + phone);
+    for (const value of Object.values({ ...inputs, service: expectedService })) {
+      assert.ok(destination.searchParams.get('text')?.includes(value), 'Falta en el mensaje: ' + value);
+    }
   }
 });

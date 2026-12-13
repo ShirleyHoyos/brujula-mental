@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-astro';
+import { ArrowUpRight, Clock } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ProfessionalShowcase from '../components/ProfessionalShowcase.astro';
@@ -18,13 +18,11 @@ import { sitePath } from '../lib/site-path';
 
 const professionals = await getActiveProfessionals();
 const services = await getActiveServices();
-const articles = await getPublishedArticles();
+const [featuredArticle, ...otherArticles] = await getPublishedArticles();
 
 const isMultiProfessional = professionals.length > 1;
 const leadProfessional = professionals[0];
 const professionalBySlug = new Map(professionals.map((p) => [p.id, p]));
-
-const featuredArticle = articles[0];
 
 const concerns = [
   { label: 'Preocupación constante', href: '/servicios/ansiedad-y-estres' },
@@ -47,13 +45,13 @@ const panelBackgrounds = [
 const processSteps = [
   {
     step: 'Paso 01',
-    title: 'Escríbenos o elige horario',
+    title: 'Escríbeme o elige un horario',
     text: 'Envías un mensaje por WhatsApp Business o completas la solicitud rápida indicando si prefieres atención virtual o presencial.',
   },
   {
     step: 'Paso 02',
-    title: 'Confirmamos modalidad y disponibilidad',
-    text: 'Te respondemos con los turnos disponibles y despejamos cualquier duda sobre tarifas, duración y condiciones.',
+    title: 'Confirma modalidad y disponibilidad',
+    text: 'Te indicaré los horarios disponibles y resolveré tus dudas sobre tarifas, duración y condiciones.',
   },
   {
     step: 'Paso 03',
@@ -121,7 +119,7 @@ const faqJsonLd = {
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
       <div class="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-          <p class="eyebrow-psikia">Nuestros servicios</p>
+          <p class="eyebrow-psikia">Servicios</p>
           <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
             Acompañamiento para cada etapa
           </h2>
@@ -190,7 +188,7 @@ const faqJsonLd = {
             Atención directa y personalizada
           </h3>
           <p class="mt-3 text-base leading-relaxed text-sage-muted">
-            Sabes desde el primer contacto quién te atenderá, su número de colegiatura, su enfoque de trabajo y cómo avanzaremos sesión a sesión.
+            Desde el primer contacto puedes conocer mi colegiatura y cómo trabajo en cada sesión.
           </p>
         </div>
 
@@ -200,7 +198,7 @@ const faqJsonLd = {
             Basada en evidencia y confidencial
           </h3>
           <p class="mt-3 text-base leading-relaxed text-sage-muted">
-            Trabajamos con herramientas psicológicas validadas y bajo secreto profesional en ambas modalidades.
+            Trabajo con herramientas psicológicas basadas en evidencia y bajo secreto profesional en ambas modalidades.
           </p>
         </div>
       </div>
@@ -246,110 +244,7 @@ const faqJsonLd = {
   <!-- 6. Presentación profesional / Equipo escalable -->
   <ProfessionalShowcase professionals={professionals} />
 
-  <!-- 7. Tarifas transparentes estilo Psikia (section-fees) -->
-  <section class="border-b border-sand-dark bg-cream py-20 sm:py-28">
-    <div class="mx-auto max-w-7xl px-5 sm:px-8">
-      <div class="mx-auto max-w-2xl text-center">
-        <p class="eyebrow-psikia">Tarifas de sesión</p>
-        <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
-          Tarifas claras, sin sorpresas
-        </h2>
-        <p class="mt-3 text-base text-sage-muted">
-          Sesiones individuales de {siteConfig.sessionDurationDefault} minutos con total claridad sobre horarios y reprogramaciones.
-        </p>
-      </div>
-
-      <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
-        <!-- Virtual -->
-        <div class="flex flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-8">
-          <div class="space-y-4">
-            <h3 class="text-2xl font-normal text-sage">Sesión Virtual</h3>
-            <p class="text-4xl font-normal tracking-tight text-ink">
-              {services[0]?.data.priceVirtual ?? siteConfig.sessionRates.virtual}
-              <span class="text-sm text-sage-muted"> / {siteConfig.sessionDurationDefault} min</span>
-            </p>
-            <p class="text-sm text-sage-muted">Videollamada privada desde la comodidad de tu espacio.</p>
-            <ul class="space-y-2.5 border-t border-sand-dark pt-5 text-sm text-ink/85">
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Misma rigurosidad clínica</li>
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Horarios flexibles</li>
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Reprogramación gratis con 24h</li>
-            </ul>
-          </div>
-          <div class="mt-8">
-            <WhatsAppButton
-              label="Reservar virtual"
-              modality="Virtual"
-              variant="outline"
-              trackLabel="whatsapp_fee_virtual"
-              source="Tarifas Virtual"
-              class="w-full"
-            />
-          </div>
-        </div>
-
-        <!-- Presencial (Featured dark card estilo Psikia) -->
-        <div class="flex flex-col justify-between rounded-[1.25rem] bg-sage p-8 text-cream shadow-sm">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-2xl font-normal text-white">Sesión Presencial</h3>
-              <span class="rounded-full bg-terracotta px-3 py-1 text-xs font-medium text-white">
-                En consultorio
-              </span>
-            </div>
-            <p class="text-4xl font-normal tracking-tight text-white">
-              {services[0]?.data.priceInPerson ?? siteConfig.sessionRates.inPerson}
-              <span class="text-sm text-cream/75"> / {siteConfig.sessionDurationDefault} min</span>
-            </p>
-            <p class="text-sm text-cream/80">
-              Atención en {siteConfig.office.neighborhood} con cita previa.
-            </p>
-            <ul class="space-y-2.5 border-t border-white/15 pt-5 text-sm text-cream/90">
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta-soft" /> Plan de trabajo personalizado</li>
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta-soft" /> Reprogramación gratis con 24h</li>
-            </ul>
-          </div>
-          <div class="mt-8">
-            <WhatsAppButton
-              label="Reservar presencial"
-              modality="Presencial"
-              variant="light"
-              trackLabel="whatsapp_fee_presencial"
-              source="Tarifas Presencial"
-              class="w-full"
-            />
-          </div>
-        </div>
-
-        <!-- Primera consulta / Orientación -->
-        <div class="flex flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-8">
-          <div class="space-y-4">
-            <h3 class="text-2xl font-normal text-sage">Primera Consulta</h3>
-            <p class="text-4xl font-normal tracking-tight text-ink">
-              {siteConfig.sessionDurationDefault} min
-              <span class="text-sm text-sage-muted"> · Inicial</span>
-            </p>
-            <p class="text-sm text-sage-muted">Evaluación inicial, motivo de consulta y definición de objetivos.</p>
-            <ul class="space-y-2.5 border-t border-sand-dark pt-5 text-sm text-ink/85">
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Escucha sin juicios</li>
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Definición de frecuencia ideal</li>
-              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Resolución de dudas del proceso</li>
-            </ul>
-          </div>
-          <div class="mt-8">
-            <a href={sitePath('/agendar')} class="psikia-btn w-full bg-sage text-cream hover:bg-sage-hover">
-              <span>Agendar primera cita</span>
-              <span class="psikia-btn-chip bg-cream text-sage" aria-hidden="true">
-                <ArrowUpRight class="h-4 w-4" />
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Modalidades y ubicación acordada -->
-  <LocationModalitiesSection />
+  <LocationModalitiesSection showPricing />
 
   <!-- 9. FAQ Split -->
   <FaqAccordion items={faqs} />
@@ -375,7 +270,7 @@ const faqJsonLd = {
 
       <div class="grid items-start gap-10 lg:grid-cols-12">
         {featuredArticle && (
-          <article class="group lg:col-span-7">
+          <article class:list={['group', otherArticles.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12']}>
             <a href={sitePath(`/articulos/${featuredArticle.id}`)} class="block overflow-hidden rounded-[1.25rem] bg-sand">
               <img
                 src={sitePath(featuredArticle.data.coverImage ?? '/images/journal-calm.jpg')}
@@ -407,38 +302,33 @@ const faqJsonLd = {
           </article>
         )}
 
-        <div class="border-t border-sand-dark lg:col-span-5">
-          {articles.map((art) => {
-            const reviewer = art.data.reviewedBySlug ? professionalBySlug.get(art.data.reviewedBySlug) : undefined;
-            return (
-              <a
-                href={sitePath(`/articulos/${art.id}`)}
-                class="group flex items-start justify-between gap-4 border-b border-sand-dark py-6 transition-colors hover:bg-sand/35"
-              >
-                <div class="space-y-1.5">
-                  <div class="flex items-center gap-2 text-xs text-terracotta">
-                    <span>{art.data.tags[0]}</span>
-                    <span class="text-sage-muted">· {art.data.readingTime}</span>
+        {otherArticles.length > 0 && (
+          <div class="border-t border-sand-dark lg:col-span-5">
+            {otherArticles.map((art) => {
+              const reviewer = art.data.reviewedBySlug ? professionalBySlug.get(art.data.reviewedBySlug) : undefined;
+              return (
+                <a
+                  href={sitePath(`/articulos/${art.id}`)}
+                  class="group flex items-start justify-between gap-4 border-b border-sand-dark py-6 transition-colors hover:bg-sand/35"
+                >
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs text-terracotta">
+                      <span>{art.data.tags[0]}</span>
+                      <span class="text-sage-muted">· {art.data.readingTime}</span>
+                    </div>
+                    <h3 class="text-xl font-normal text-sage group-hover:underline decoration-terracotta underline-offset-4">
+                      {art.data.title}
+                    </h3>
+                    {reviewer && (
+                      <p class="text-xs text-sage-muted">Revisado por {reviewer.data.name}</p>
+                    )}
                   </div>
-                  <h3 class="text-xl font-normal text-sage group-hover:underline decoration-terracotta underline-offset-4">
-                    {art.data.title}
-                  </h3>
-                  {reviewer && (
-                    <p class="text-xs text-sage-muted">Revisado por {reviewer.data.name}</p>
-                  )}
-                </div>
-                <ArrowUpRight class="mt-1 h-5 w-5 shrink-0 text-sage-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-terracotta" aria-hidden="true" />
-              </a>
-            );
-          })}
-
-          <div class="mt-6 rounded-[1.25rem] border border-sand-dark bg-sand/55 p-6">
-            <p class="text-xs font-semibold tracking-wider text-terracotta uppercase">Publicación mensual</p>
-            <p class="mt-1.5 text-sm leading-relaxed text-sage-muted">
-              Cada mes publicamos nuevos artículos prácticos revisados clínicamente para acompañarte también fuera de consulta.
-            </p>
+                  <ArrowUpRight class="mt-1 h-5 w-5 shrink-0 text-sage-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-terracotta" aria-hidden="true" />
+                </a>
+              );
+            })}
           </div>
-        </div>
+        )}
       </div>
     </div>
   </section>
@@ -460,7 +350,7 @@ const faqJsonLd = {
           Da el primer paso esta semana
         </h2>
         <p class="text-base leading-relaxed text-cream/85">
-          Consulta disponibilidad en modalidad virtual o presencial en {siteConfig.office.neighborhood}. Te responderemos por WhatsApp Business con horarios claros.
+          Consulta disponibilidad en modalidad virtual o presencial en {siteConfig.office.neighborhood}. Te responderé por WhatsApp con los horarios disponibles.
         </p>
 
         <div class="flex flex-wrap justify-center gap-3.5 pt-3">

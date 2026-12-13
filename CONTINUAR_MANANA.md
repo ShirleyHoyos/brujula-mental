@@ -7,7 +7,7 @@ Actualizado el 13 de diciembre de 2026.
 - [ ] Revisar con Shirley los dos artículos iniciales.
   - [¿Cómo saber si es momento de empezar terapia psicológica?](src/content/articles/como-saber-si-es-momento-de-ir-a-terapia.md)
   - [3 herramientas prácticas para regular un pico de ansiedad en el día a día](src/content/articles/herramientas-practicas-para-regular-la-ansiedad.md)
-- [ ] Confirmar el texto final y la atribución de revisión profesional antes del lanzamiento. Ambos artículos están visibles en la vista previa porque tienen `draft: false`.
+- [ ] Confirmar el texto final y la atribución de revisión profesional antes del lanzamiento. Los artículos siguen visibles en la vista previa sin sello de revisión.
 
 ## Otros pendientes
 
@@ -29,7 +29,7 @@ Actualizado el 13 de diciembre de 2026.
 
 - Identidad de Brújula Mental aplicada al encabezado, pie de página, favicon y vista previa para compartir.
 - Perfil de [Sandra Shirley Hoyos Cruzado](src/content/professionals/shirley-hoyos-cruzado.md) actualizado con su CV y la foto de su portafolio.
-- Sesiones de **60 minutos**. Tarifa de **S/ 100 virtual** y **S/ 130 presencial**.
+- Sesiones de **60 minutos**. Tarifa de **S/ 100 virtual** y **S/ 130 presencial** desde la primera consulta.
 - Atención de lunes a viernes de **9:00 a. m. a 8:00 p. m.** y sábados de **9:00 a. m. a 1:00 p. m.** Cancelación o reprogramación sin costo con al menos 24 horas de aviso. Las ausencias sin aviso se consideran sesión realizada.
 - Atención presencial con cita previa en **Jesús María, Lima**. El mapa muestra el distrito.
 - **+51 986 625 219** configurado como único canal de contacto.

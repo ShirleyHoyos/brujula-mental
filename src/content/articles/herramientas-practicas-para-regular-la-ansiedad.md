@@ -3,7 +3,6 @@ title: "3 herramientas prácticas para regular un pico de ansiedad en el día a 
 description: "Estrategias breves y basadas en evidencia para ayudar a tu sistema nervioso a bajar la alerta cuando la ansiedad aparece en medio de la rutina."
 pubDate: 2026-11-28
 authorSlug: "shirley-hoyos-cruzado"
-reviewedBySlug: "shirley-hoyos-cruzado"
 tags:
   - "Ansiedad"
   - "Herramientas prácticas"

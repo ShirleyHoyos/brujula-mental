@@ -1,9 +1,10 @@
 ---
 name: "Sandra Shirley Hoyos Cruzado"
+displayName: "Shirley Hoyos"
 role: "Psicóloga clínica y organizacional"
 colegiatura: "C.P.Ps. 44938"
 headline: "Acompañamiento psicológico para adultos que atraviesan ansiedad, depresión o duelo."
-shortBio: "Soy psicóloga clínica colegiada y acompaño a personas adultas que atraviesan ansiedad, depresión o duelo. Tengo experiencia en servicios públicos y privados de salud mental."
+shortBio: "Sé que dar el primer paso puede traer dudas o llegar en un momento de agotamiento. Acompaño a personas adultas en un espacio confidencial y sin juicios para entender lo que sienten y encontrar herramientas que les sirvan en su día a día."
 approach: "Mi práctica se apoya en la terapia cognitivo-conductual (TCC) y la terapia racional emotiva conductual (TREC)."
 education:
   - "Maestría en Psicología Clínica en curso, Universidad Peruana Cayetana Heredia"
@@ -30,5 +31,7 @@ order: 1
 He trabajado como psicóloga clínica en EsSalud, en atención domiciliaria con PADOMI y en teleorientación a través de la Línea 107. También realicé el SERUMS en el Centro de Salud Cauday y coordiné equipos de psicología en Cajamarca y Lima.
 
 ### Mi forma de trabajar
+
+Mi formación clínica y organizacional me permite acompañarte en procesos de ansiedad, depresión, duelo o autoestima, y abordar dificultades vinculadas al trabajo, como la sobrecarga, el estrés persistente y el agotamiento laboral.
 
 En las primeras sesiones exploramos qué te trae a consulta y qué te gustaría trabajar. A partir de ahí, acordamos objetivos y practicamos estrategias para afrontar las situaciones que te afectan, a tu ritmo.

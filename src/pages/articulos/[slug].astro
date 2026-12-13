@@ -23,7 +23,7 @@ const professionalBySlug = new Map(professionals.map((p) => [p.id, p]));
 const author = professionalBySlug.get(article.data.authorSlug);
 const reviewer = article.data.reviewedBySlug
   ? professionalBySlug.get(article.data.reviewedBySlug)
-  : author;
+  : undefined;
 
 const articleJsonLd = {
   '@context': 'https://schema.org',
