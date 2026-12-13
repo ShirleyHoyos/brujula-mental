@@ -1,0 +1,487 @@
+---
+import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProfessionalShowcase from '../components/ProfessionalShowcase.astro';
+import LocationModalitiesSection from '../components/LocationModalitiesSection.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { faqs } from '../data/faqs';
+import { siteConfig } from '../data/site';
+import {
+  formatSpanishDate,
+  getActiveProfessionals,
+  getActiveServices,
+  getPublishedArticles,
+} from '../lib/content';
+import { sitePath } from '../lib/site-path';
+
+const professionals = await getActiveProfessionals();
+const services = await getActiveServices();
+const articles = await getPublishedArticles();
+
+const isMultiProfessional = professionals.length > 1;
+const leadProfessional = professionals[0];
+const professionalBySlug = new Map(professionals.map((p) => [p.id, p]));
+
+const featuredArticle = articles[0];
+
+const concerns = [
+  { label: 'Preocupación constante', href: '/servicios/ansiedad-y-estres' },
+  { label: 'Agotamiento laboral', href: '/servicios/ansiedad-y-estres' },
+  { label: 'Duelo o pérdida', href: '/servicios/duelo-y-cambios-vitales' },
+  { label: 'Poner límites sin culpa', href: '/servicios/autoestima-y-limites' },
+  { label: 'Cambios o decisiones difíciles', href: '/servicios/terapia-individual-adultos' },
+  { label: 'Baja autoestima', href: '/servicios/autoestima-y-limites' },
+  { label: 'Dificultad para descansar', href: '/servicios/ansiedad-y-estres' },
+  { label: 'No estoy seguro aún', href: '/agendar' },
+];
+
+const panelBackgrounds = [
+  { img: '/images/hero-therapy.jpg', tone: 'from-sage-dark/90 via-sage/55 to-sage/20' },
+  { img: '/images/journal-calm.jpg', tone: 'from-sage-dark/90 via-terracotta-dark/45 to-sage/25' },
+  { img: '/images/psychologist-portrait.jpg', tone: 'from-sage-dark/90 via-sage/55 to-sage/20' },
+  { img: '/images/hero-therapy.jpg', tone: 'from-sage-dark/90 via-sage-hover/60 to-sage-dark/25' },
+];
+
+const processSteps = [
+  {
+    step: 'Paso 01',
+    title: 'Escríbenos o elige horario',
+    text: 'Envías un mensaje por WhatsApp Business o completas la solicitud rápida indicando si prefieres atención virtual o presencial.',
+  },
+  {
+    step: 'Paso 02',
+    title: 'Confirmamos modalidad y disponibilidad',
+    text: 'Te respondemos con los turnos disponibles y despejamos cualquier duda sobre tarifas, duración y condiciones.',
+  },
+  {
+    step: 'Paso 03',
+    title: `Tu primera sesión (${siteConfig.sessionDurationDefault} min)`,
+    text: 'Nos conocemos en un espacio confidencial para entender tu momento actual y acordar objetivos concretos.',
+  },
+  {
+    step: 'Paso 04',
+    title: 'Acompañamiento continuo',
+    text: 'Avanzamos sesión a sesión a tu ritmo con herramientas prácticas y seguimiento periódico.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+---
+
+<BaseLayout
+  title={siteConfig.brandName}
+  description={siteConfig.description}
+  transparentHeader={true}
+  jsonLd={faqJsonLd}
+>
+  <!-- 1. Hero fotográfico estilo Psikia -->
+  <Hero leadProfessional={leadProfessional} isMultiProfessional={isMultiProfessional} />
+
+  <!-- 2. Picker de inquietudes (section-concerns) -->
+  <section class="border-b border-sand-dark bg-cream py-20 sm:py-24">
+    <div class="mx-auto max-w-4xl px-5 text-center sm:px-8">
+      <p class="eyebrow-psikia">Empieza aquí</p>
+      <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+        ¿Qué te trae hoy por aquí?
+      </h2>
+      <p class="mt-3 text-base text-sage-muted">
+        Elige lo que sientas más cercano a tu momento actual y te mostraremos cómo podemos trabajarlo.
+      </p>
+
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        {concerns.map((item) => (
+          <a
+            href={sitePath(item.href)}
+            class="group inline-flex items-center gap-2 rounded-full border border-sand-dark bg-white px-5 py-3 text-sm font-medium text-ink transition-all duration-200 hover:border-sage hover:bg-sage hover:text-cream"
+          >
+            <span>{item.label}</span>
+            <ArrowUpRight class="h-4 w-4 text-terracotta transition-colors group-hover:text-terracotta-soft" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Paneles expansivos de Servicios (section-services-panels) -->
+  <section class="py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow-psikia">Nuestros servicios</p>
+          <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+            Acompañamiento para cada etapa
+          </h2>
+        </div>
+
+        <a href={sitePath('/servicios')} class="psikia-btn border border-sage/25 bg-white text-sage hover:bg-sand">
+          <span>Ver todos los servicios</span>
+          <span class="psikia-btn-chip bg-sage text-cream" aria-hidden="true">
+            <ArrowUpRight class="h-4 w-4" />
+          </span>
+        </a>
+      </div>
+
+      <div class="services-panels-flex grid gap-5 sm:grid-cols-2 lg:gap-5">
+        {services.map((service, idx) => {
+          const visual = panelBackgrounds[idx % panelBackgrounds.length];
+          return (
+            <a
+              href={sitePath(`/servicios/${service.id}`)}
+              class="services-panel-item group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[1.25rem] bg-sage p-7 text-cream lg:min-h-0"
+            >
+              <img
+                src={sitePath(visual.img)}
+                alt={service.data.title}
+                class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div class:list={['absolute inset-0 bg-gradient-to-t', visual.tone]} aria-hidden="true"></div>
+
+              <div class="relative z-10 space-y-2.5">
+                <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-cream backdrop-blur-sm">
+                  Desde {service.data.priceVirtual}
+                </span>
+                <h3 class="text-2xl font-normal text-white sm:text-[1.65rem]">
+                  {service.data.title}
+                </h3>
+                <p class="text-sm leading-relaxed text-cream/85 lg:line-clamp-3">
+                  {service.data.summary}
+                </p>
+                <span class="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-terracotta-soft">
+                  <span>Ver detalle</span>
+                  <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Enfoque editorial (section-approach) -->
+  <section class="border-y border-sand-dark bg-sand/50 py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="max-w-2xl">
+        <p class="eyebrow-psikia">Forma de trabajo</p>
+        <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+          Terapia, sin incertidumbre
+        </h2>
+      </div>
+
+      <div class="mt-12 grid gap-6 lg:grid-cols-2">
+        <div class="rounded-[1.25rem] border border-sand-dark bg-white p-8 sm:p-10">
+          <p class="text-xs font-semibold tracking-wider text-terracotta uppercase">01 · Cercanía clínica</p>
+          <h3 class="mt-3 text-2xl font-normal text-sage sm:text-3xl">
+            Atención directa y personalizada
+          </h3>
+          <p class="mt-3 text-base leading-relaxed text-sage-muted">
+            Sabes desde el primer contacto quién te atenderá, su número de colegiatura, su enfoque de trabajo y cómo avanzaremos sesión a sesión.
+          </p>
+        </div>
+
+        <div class="rounded-[1.25rem] border border-sand-dark bg-white p-8 sm:p-10">
+          <p class="text-xs font-semibold tracking-wider text-terracotta uppercase">02 · Ética y evidencia</p>
+          <h3 class="mt-3 text-2xl font-normal text-sage sm:text-3xl">
+            Basada en evidencia y confidencial
+          </h3>
+          <p class="mt-3 text-base leading-relaxed text-sage-muted">
+            Trabajamos con herramientas psicológicas validadas y bajo secreto profesional en ambas modalidades.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Proceso paso a paso sticky (section-process-stack) -->
+  <section class="py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="grid items-start gap-12 lg:grid-cols-12">
+        <div class="space-y-6 lg:sticky lg:top-28 lg:col-span-5">
+          <div>
+            <p class="eyebrow-psikia">Cómo funciona</p>
+            <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+              Del primer mensaje a sentirte mejor
+            </h2>
+            <p class="mt-3 text-base text-sage-muted">
+              Cuatro pasos simples y claros para iniciar tu proceso a tu propio ritmo.
+            </p>
+          </div>
+
+          <WhatsAppButton
+            label="Consultar horarios"
+            variant="primary"
+            trackLabel="whatsapp_process"
+            source="Sección Cómo funciona"
+          />
+        </div>
+
+        <div class="space-y-5 lg:col-span-7">
+          {processSteps.map((item) => (
+            <div class="rounded-[1.25rem] border border-sand-dark bg-white p-7 sm:p-8">
+              <p class="text-xs font-semibold tracking-wider text-terracotta uppercase">{item.step}</p>
+              <h3 class="mt-2 text-2xl font-normal text-sage">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-sage-muted sm:text-base">{item.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Presentación profesional / Equipo escalable -->
+  <ProfessionalShowcase professionals={professionals} />
+
+  <!-- 7. Tarifas transparentes estilo Psikia (section-fees) -->
+  <section class="border-b border-sand-dark bg-cream py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="eyebrow-psikia">Tarifas de sesión</p>
+        <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+          Tarifas claras, sin sorpresas
+        </h2>
+        <p class="mt-3 text-base text-sage-muted">
+          Sesiones individuales de {siteConfig.sessionDurationDefault} minutos con total claridad sobre horarios y reprogramaciones.
+        </p>
+      </div>
+
+      <div class="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
+        <!-- Virtual -->
+        <div class="flex flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-8">
+          <div class="space-y-4">
+            <h3 class="text-2xl font-normal text-sage">Sesión Virtual</h3>
+            <p class="text-4xl font-normal tracking-tight text-ink">
+              {services[0]?.data.priceVirtual ?? siteConfig.sessionRates.virtual}
+              <span class="text-sm text-sage-muted"> / {siteConfig.sessionDurationDefault} min</span>
+            </p>
+            <p class="text-sm text-sage-muted">Videollamada privada desde la comodidad de tu espacio.</p>
+            <ul class="space-y-2.5 border-t border-sand-dark pt-5 text-sm text-ink/85">
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Misma rigurosidad clínica</li>
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Horarios flexibles</li>
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Reprogramación gratis con 24h</li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <WhatsAppButton
+              label="Reservar virtual"
+              modality="Virtual"
+              variant="outline"
+              trackLabel="whatsapp_fee_virtual"
+              source="Tarifas Virtual"
+              class="w-full"
+            />
+          </div>
+        </div>
+
+        <!-- Presencial (Featured dark card estilo Psikia) -->
+        <div class="flex flex-col justify-between rounded-[1.25rem] bg-sage p-8 text-cream shadow-sm">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-2xl font-normal text-white">Sesión Presencial</h3>
+              <span class="rounded-full bg-terracotta px-3 py-1 text-xs font-medium text-white">
+                En consultorio
+              </span>
+            </div>
+            <p class="text-4xl font-normal tracking-tight text-white">
+              {services[0]?.data.priceInPerson ?? siteConfig.sessionRates.inPerson}
+              <span class="text-sm text-cream/75"> / {siteConfig.sessionDurationDefault} min</span>
+            </p>
+            <p class="text-sm text-cream/80">
+              Atención en {siteConfig.office.neighborhood} con cita previa.
+            </p>
+            <ul class="space-y-2.5 border-t border-white/15 pt-5 text-sm text-cream/90">
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta-soft" /> Plan de trabajo personalizado</li>
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta-soft" /> Reprogramación gratis con 24h</li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <WhatsAppButton
+              label="Reservar presencial"
+              modality="Presencial"
+              variant="light"
+              trackLabel="whatsapp_fee_presencial"
+              source="Tarifas Presencial"
+              class="w-full"
+            />
+          </div>
+        </div>
+
+        <!-- Primera consulta / Orientación -->
+        <div class="flex flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-8">
+          <div class="space-y-4">
+            <h3 class="text-2xl font-normal text-sage">Primera Consulta</h3>
+            <p class="text-4xl font-normal tracking-tight text-ink">
+              {siteConfig.sessionDurationDefault} min
+              <span class="text-sm text-sage-muted"> · Inicial</span>
+            </p>
+            <p class="text-sm text-sage-muted">Evaluación inicial, motivo de consulta y definición de objetivos.</p>
+            <ul class="space-y-2.5 border-t border-sand-dark pt-5 text-sm text-ink/85">
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Escucha sin juicios</li>
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Definición de frecuencia ideal</li>
+              <li class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-terracotta" /> Resolución de dudas del proceso</li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <a href={sitePath('/agendar')} class="psikia-btn w-full bg-sage text-cream hover:bg-sage-hover">
+              <span>Agendar primera cita</span>
+              <span class="psikia-btn-chip bg-cream text-sage" aria-hidden="true">
+                <ArrowUpRight class="h-4 w-4" />
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Modalidades y ubicación acordada -->
+  <LocationModalitiesSection />
+
+  <!-- 9. FAQ Split -->
+  <FaqAccordion items={faqs} />
+
+  <!-- 10. Artículos asimétricos estilo Psikia Journal (section-journal-feature) -->
+  <section class="py-20 sm:py-28">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8">
+      <div class="mb-12 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+        <div>
+          <p class="eyebrow-psikia">Artículos</p>
+          <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+            Notas sobre bienestar
+          </h2>
+        </div>
+
+        <a href={sitePath('/articulos')} class="psikia-btn border border-sage/25 bg-white text-sage hover:bg-sand">
+          <span>Todos los artículos</span>
+          <span class="psikia-btn-chip bg-sage text-cream" aria-hidden="true">
+            <ArrowUpRight class="h-4 w-4" />
+          </span>
+        </a>
+      </div>
+
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        {featuredArticle && (
+          <article class="group lg:col-span-7">
+            <a href={sitePath(`/articulos/${featuredArticle.id}`)} class="block overflow-hidden rounded-[1.25rem] bg-sand">
+              <img
+                src={sitePath(featuredArticle.data.coverImage ?? '/images/journal-calm.jpg')}
+                alt={featuredArticle.data.title}
+                class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </a>
+            <div class="mt-5 space-y-3">
+              <div class="flex flex-wrap items-center gap-3 text-xs text-sage-muted">
+                <span class="rounded-full bg-sand px-3 py-1 font-medium text-terracotta">
+                  {featuredArticle.data.tags[0]}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <Clock class="h-3.5 w-3.5" aria-hidden="true" />
+                  {featuredArticle.data.readingTime}
+                </span>
+                <span>{formatSpanishDate(featuredArticle.data.pubDate)}</span>
+              </div>
+              <h3 class="text-3xl font-normal text-sage">
+                <a href={sitePath(`/articulos/${featuredArticle.id}`)} class="hover:underline decoration-terracotta underline-offset-4">
+                  {featuredArticle.data.title}
+                </a>
+              </h3>
+              <p class="text-base leading-relaxed text-sage-muted">
+                {featuredArticle.data.description}
+              </p>
+            </div>
+          </article>
+        )}
+
+        <div class="border-t border-sand-dark lg:col-span-5">
+          {articles.map((art) => {
+            const reviewer = art.data.reviewedBySlug ? professionalBySlug.get(art.data.reviewedBySlug) : undefined;
+            return (
+              <a
+                href={sitePath(`/articulos/${art.id}`)}
+                class="group flex items-start justify-between gap-4 border-b border-sand-dark py-6 transition-colors hover:bg-sand/35"
+              >
+                <div class="space-y-1.5">
+                  <div class="flex items-center gap-2 text-xs text-terracotta">
+                    <span>{art.data.tags[0]}</span>
+                    <span class="text-sage-muted">· {art.data.readingTime}</span>
+                  </div>
+                  <h3 class="text-xl font-normal text-sage group-hover:underline decoration-terracotta underline-offset-4">
+                    {art.data.title}
+                  </h3>
+                  {reviewer && (
+                    <p class="text-xs text-sage-muted">Revisado por {reviewer.data.name}</p>
+                  )}
+                </div>
+                <ArrowUpRight class="mt-1 h-5 w-5 shrink-0 text-sage-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-terracotta" aria-hidden="true" />
+              </a>
+            );
+          })}
+
+          <div class="mt-6 rounded-[1.25rem] border border-sand-dark bg-sand/55 p-6">
+            <p class="text-xs font-semibold tracking-wider text-terracotta uppercase">Publicación mensual</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-sage-muted">
+              Cada mes publicamos nuevos artículos prácticos revisados clínicamente para acompañarte también fuera de consulta.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Banda CTA final estilo Psikia (section-cta-band) -->
+  <section class="px-5 pb-20 sm:px-8 sm:pb-24">
+    <div class="relative mx-auto max-w-7xl overflow-hidden rounded-[1.75rem] bg-sage px-6 py-20 text-center text-cream sm:px-14 sm:py-24">
+      <img
+        src={sitePath('/images/hero-therapy.jpg')}
+        alt=""
+        class="absolute inset-0 h-full w-full object-cover opacity-30"
+        loading="lazy"
+      />
+      <div class="absolute inset-0 bg-sage-dark/70" aria-hidden="true"></div>
+
+      <div class="relative z-10 mx-auto max-w-2xl space-y-5">
+        <p class="text-xs font-semibold tracking-wider text-terracotta-soft uppercase">Cuando te sientas listo</p>
+        <h2 class="text-4xl font-normal text-white sm:text-5xl">
+          Da el primer paso esta semana
+        </h2>
+        <p class="text-base leading-relaxed text-cream/85">
+          Consulta disponibilidad en modalidad virtual o presencial en {siteConfig.office.neighborhood}. Te responderemos por WhatsApp Business con horarios claros.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-3.5 pt-3">
+          <WhatsAppButton
+            label="Agendar por WhatsApp"
+            variant="light"
+            size="lg"
+            trackLabel="whatsapp_bottom_cta"
+            source="CTA final Inicio"
+          />
+          <a
+            href={sitePath('/agendar')}
+            class="psikia-btn border border-white/30 bg-white/10 text-cream hover:bg-white/20"
+          >
+            <span>Ir al formulario</span>
+            <span class="psikia-btn-chip bg-white/15 text-cream" aria-hidden="true">
+              <ArrowUpRight class="h-4 w-4" />
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

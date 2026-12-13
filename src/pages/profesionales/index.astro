@@ -1,0 +1,65 @@
+---
+import { ArrowRight, Award } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { getActiveProfessionals } from '../../lib/content';
+import { sitePath } from '../../lib/site-path';
+
+const professionals = await getActiveProfessionals();
+---
+
+<BaseLayout
+  title="Equipo de Psicología"
+  description="Conoce la formación, colegiatura y enfoque clínico de nuestro equipo profesional."
+>
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="max-w-2xl">
+        <p class="text-sm font-medium tracking-wide text-terracotta uppercase">Profesionales</p>
+        <h1 class="font-display mt-2 text-4xl font-medium text-sage sm:text-5xl">
+          {professionals.length > 1 ? 'Nuestro equipo clínico' : 'Tu psicóloga'}
+        </h1>
+        <p class="mt-3 text-base text-sage-muted">
+          Conoce la formación, colegiatura y áreas de especialidad para elegir el acompañamiento que mejor se adapte a ti.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {professionals.map((person) => (
+          <article class="flex flex-col justify-between rounded-3xl border border-sand-dark bg-white p-6 shadow-xs">
+            <div>
+              <img
+                src={sitePath(person.data.photo)}
+                alt=""
+                class="mb-5 aspect-[4/4] w-full rounded-2xl object-cover"
+              />
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta">
+                <Award class="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{person.data.colegiatura}</span>
+              </div>
+              <h2 class="font-display mt-2 text-2xl font-medium text-sage">{person.data.name}</h2>
+              <p class="text-sm font-medium text-sage-muted">{person.data.role}</p>
+              <p class="mt-3 text-sm leading-relaxed text-sage-muted">{person.data.shortBio}</p>
+            </div>
+
+            <div class="mt-6 flex flex-col gap-2.5 border-t border-sand-dark/60 pt-5">
+              <a
+                href={sitePath(`/profesionales/${person.id}`)}
+                class="inline-flex items-center justify-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-cream hover:bg-sage-hover"
+              >
+                <span>Ver perfil completo</span>
+                <ArrowRight class="h-4 w-4" aria-hidden="true" />
+              </a>
+              <WhatsAppButton
+                label="Consultar disponibilidad"
+                variant="outline"
+                size="md"
+                source={`Perfil ${person.data.name}`}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

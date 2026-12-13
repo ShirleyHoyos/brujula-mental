@@ -1,0 +1,90 @@
+---
+import { Clock, MapPin, ShieldCheck, Video } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookingForm from '../components/BookingForm.astro';
+import { siteConfig } from '../data/site';
+import { getActiveProfessionals, getActiveServices } from '../lib/content';
+
+const services = await getActiveServices();
+const professionals = await getActiveProfessionals();
+const { address, reference, neighborhood, city } = siteConfig.office;
+---
+
+<BaseLayout
+  title="Agendar Cita"
+  description="Consulta horarios y agenda tu primera sesión de psicología en modalidad virtual o presencial por WhatsApp Business."
+>
+  <section class="py-12 sm:py-20">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="max-w-2xl">
+        <p class="eyebrow-psikia">Reserva y contacto</p>
+        <h1 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+          Agenda tu primera consulta
+        </h1>
+        <p class="mt-3 text-base text-sage-muted">
+          Coordinamos los horarios de manera directa y personalizada para asegurar el espacio que mejor se acomode a tu semana.
+        </p>
+      </div>
+
+      <div class="mt-10 grid items-start gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <BookingForm services={services} professionals={professionals} />
+        </div>
+
+        <aside class="space-y-5 lg:col-span-5">
+          <div class="rounded-3xl border border-sand-dark bg-sand/70 p-6 sm:p-7 space-y-4">
+            <h2 class="font-display text-2xl font-medium text-sage">¿Cómo funciona la reserva?</h2>
+            <ol class="space-y-3 text-sm text-sage-muted">
+              <li>
+                <strong class="text-ink">1. Envías tu consulta:</strong> Eliges modalidad (virtual o presencial) y franja horaria.
+              </li>
+              <li>
+                <strong class="text-ink">2. Confirmamos disponibilidad:</strong> Te respondemos por WhatsApp Business con los horarios exactos.
+              </li>
+              <li>
+                <strong class="text-ink">3. Aseguras tu espacio:</strong> Recibes las indicaciones de pago, enlace de videollamada o dirección del consultorio.
+              </li>
+            </ol>
+          </div>
+
+          <div class="rounded-3xl border border-sand-dark bg-white p-6 space-y-4 text-sm">
+            <div class="flex items-start gap-3">
+              <Clock class="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+              <div>
+                <p class="font-semibold text-sage">Horarios de atención</p>
+                {siteConfig.schedules.map((s) => (
+                  <p class="mt-1 text-sage-muted">{s.days}: {s.hours}</p>
+                ))}
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 border-t border-sand-dark/60 pt-4">
+              <MapPin class="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+              <div>
+                <p class="font-semibold text-sage">Atención presencial</p>
+                <p class="mt-1 text-sage-muted">{neighborhood}, {city}</p>
+                {address && <p class="text-sage-muted">{address}</p>}
+                {reference && <p class="text-xs text-sage-muted">{reference}</p>}
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 border-t border-sand-dark/60 pt-4">
+              <Video class="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+              <div>
+                <p class="font-semibold text-sage">Modalidad Virtual</p>
+                <p class="mt-1 text-sage-muted">Sesiones de {siteConfig.sessionDurationDefault} min por videollamada privada.</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 border-t border-sand-dark/60 pt-4">
+              <ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-sage" aria-hidden="true" />
+              <p class="text-xs leading-relaxed text-sage-muted">
+                {siteConfig.cancellationPolicy}
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

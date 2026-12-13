@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+---
+
+<BaseLayout
+  title="Privacidad y Confidencialidad"
+  description="Información sobre confidencialidad clínica, manejo de consultas por WhatsApp y uso de datos en este sitio web."
+>
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8 space-y-6">
+      <h1 class="font-display text-4xl font-medium text-sage">
+        Política de Privacidad y Confidencialidad
+      </h1>
+
+      <div class="prose-psikia">
+        <p>
+          En <strong>{siteConfig.brandName}</strong> valoramos profundamente tu privacidad. Este sitio web tiene un propósito informativo y de primer contacto para solicitar disponibilidad de citas.
+        </p>
+
+        <h2>1. Secreto profesional</h2>
+        <p>
+          Toda información compartida dentro del proceso psicoterapéutico está sujeta al secreto profesional conforme al código de ética del psicólogo, tanto en modalidad virtual como presencial.
+        </p>
+
+        <h2>2. Datos enviados por WhatsApp o formulario</h2>
+        <p>
+          El formulario de «Agendar cita» prepara tu solicitud para que la envíes por WhatsApp al {siteConfig.whatsapp.displayPhone}. El sitio no almacena los datos que completas en el formulario.
+        </p>
+
+        <h2>3. Medición y analítica web</h2>
+        <p>
+          Podemos utilizar herramientas básicas de medición de visitas (como Google Search Console o analítica agregada) para conocer qué artículos o secciones resultan más útiles, sin recopilar información clínica personal.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

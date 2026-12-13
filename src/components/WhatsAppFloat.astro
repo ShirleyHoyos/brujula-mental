@@ -1,0 +1,18 @@
+---
+import { MessageCircle } from 'lucide-astro';
+import { buildWhatsAppUrl } from '../data/site';
+
+const href = buildWhatsAppUrl({ source: 'Botón flotante web' });
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-track="whatsapp_float"
+  aria-label="Escribir por WhatsApp Business"
+  class="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-sage px-4 py-3 text-sm font-medium text-cream shadow-lg ring-1 ring-white/15 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-sage-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+>
+  <MessageCircle class="h-4 w-4 shrink-0 text-terracotta-soft" aria-hidden="true" />
+  <span class="hidden sm:inline">WhatsApp</span>
+</a>

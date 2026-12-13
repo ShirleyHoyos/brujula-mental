@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import LocationModalitiesSection from '../../components/LocationModalitiesSection.astro';
+import { siteConfig } from '../../data/site';
+import { getActiveServices } from '../../lib/content';
+import { sitePath } from '../../lib/site-path';
+
+const services = await getActiveServices();
+---
+
+<BaseLayout
+  title="Servicios y Tarifas"
+  description="Servicios de psicología clínica para adultos: terapia individual, ansiedad, estrés laboral, duelos y autoestima en modalidad virtual y presencial."
+>
+  <section class="border-b border-sand-dark/60 bg-cream pt-12 pb-16 sm:pt-16 sm:pb-20">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="max-w-3xl">
+        <p class="eyebrow-psikia">Servicios y tarifas</p>
+        <h1 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+          Atención psicológica para tu momento actual
+        </h1>
+        <p class="mt-4 text-base leading-relaxed text-sage-muted sm:text-lg">
+          Todas las sesiones duran {siteConfig.sessionDurationDefault} minutos e incluyen un plan de trabajo claro. Puedes elegir modalidad virtual o presencial en {siteConfig.office.neighborhood}.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        {services.map((service) => (
+          <ServiceCard service={service} />
+        ))}
+      </div>
+
+      <!-- Tabla comparativa de tarifas y condiciones (Paso 1) -->
+      <div class="mt-14 overflow-hidden rounded-3xl border border-sand-dark bg-white">
+        <div class="border-b border-sand-dark bg-sand/60 px-6 py-5 sm:px-8">
+          <h2 class="font-display text-2xl font-medium text-sage">Resumen de tarifas y duración</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-sand-dark/70 bg-cream/60 text-xs text-sage-muted uppercase">
+              <tr>
+                <th class="px-6 py-4 font-semibold">Servicio</th>
+                <th class="px-6 py-4 font-semibold">Público</th>
+                <th class="px-6 py-4 font-semibold">Duración</th>
+                <th class="px-6 py-4 font-semibold">Tarifa Virtual</th>
+                <th class="px-6 py-4 font-semibold">Tarifa Presencial</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sand-dark/60">
+              {services.map((s) => (
+                <tr class="hover:bg-cream/50">
+                  <td class="px-6 py-4 font-medium text-sage">
+                    <a href={sitePath(`/servicios/${s.id}`)} class="hover:underline">{s.data.title}</a>
+                  </td>
+                  <td class="px-6 py-4 text-sage-muted">{s.data.audience}</td>
+                  <td class="px-6 py-4 text-sage-muted">{s.data.durationMinutes} min</td>
+                  <td class="px-6 py-4 font-semibold text-ink">{s.data.priceVirtual}</td>
+                  <td class="px-6 py-4 font-semibold text-ink">{s.data.priceInPerson}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <LocationModalitiesSection />
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import { ArrowUpRight } from 'lucide-astro';
+import { buildWhatsAppUrl, type WhatsAppOptions } from '../data/site';
+
+interface Props extends WhatsAppOptions {
+  label?: string;
+  variant?: 'primary' | 'secondary' | 'outline' | 'light';
+  size?: 'md' | 'lg';
+  trackLabel?: string;
+  class?: string;
+}
+
+const {
+  label = 'Consultar por WhatsApp',
+  variant = 'primary',
+  size = 'md',
+  trackLabel = 'whatsapp_cta',
+  class: className = '',
+  service,
+  modality,
+  schedule,
+  name,
+  source,
+  customText,
+} = Astro.props;
+
+const href = buildWhatsAppUrl({ service, modality, schedule, name, source, customText });
+
+const variantClasses: Record<NonNullable<Props['variant']>, { btn: string; chip: string }> = {
+  primary: {
+    btn: 'bg-sage text-cream hover:bg-sage-hover',
+    chip: 'bg-cream text-sage',
+  },
+  light: {
+    btn: 'bg-cream text-sage hover:bg-white',
+    chip: 'bg-sage text-cream',
+  },
+  secondary: {
+    btn: 'bg-terracotta text-cream hover:bg-terracotta-dark',
+    chip: 'bg-cream text-terracotta',
+  },
+  outline: {
+    btn: 'border border-sage/25 bg-transparent text-sage hover:bg-sand/70',
+    chip: 'bg-sage text-cream',
+  },
+};
+
+const style = variantClasses[variant];
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-track={trackLabel}
+  class:list={[
+    'psikia-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage',
+    size === 'lg' ? 'text-[0.95rem]' : 'text-sm',
+    style.btn,
+    className,
+  ]}
+>
+  <span>{label}</span>
+  <span class:list={['psikia-btn-chip', style.chip]} aria-hidden="true">
+    <ArrowUpRight class="h-4 w-4" />
+  </span>
+</a>

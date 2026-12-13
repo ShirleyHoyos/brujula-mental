@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getActiveProfessionals, getPublishedArticles } from '../../lib/content';
+
+const articles = await getPublishedArticles();
+const professionals = await getActiveProfessionals();
+const professionalBySlug = new Map(professionals.map((p) => [p.id, p]));
+
+const allTags = Array.from(
+  new Set(articles.flatMap((article) => article.data.tags)),
+).sort();
+---
+
+<BaseLayout
+  title="Artículos y Recursos"
+  description="Lecturas prácticas y educativas sobre ansiedad, manejo del estrés, límites saludables y psicoterapia, revisadas por profesionales."
+>
+  <section class="py-12 sm:py-20">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="max-w-2xl">
+        <p class="eyebrow-psikia">Artículos y psicoeducación</p>
+        <h1 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+          Notas sobre bienestar emocional
+        </h1>
+        <p class="mt-3 text-base text-sage-muted">
+          Guías claras y herramientas basadas en evidencia para acompañarte también fuera de sesión.
+        </p>
+      </div>
+
+      {allTags.length > 0 && (
+        <div class="mt-8 flex flex-wrap gap-2" id="article-tag-filters" role="group" aria-label="Filtrar artículos por tema">
+          <button
+            type="button"
+            data-tag="all"
+            class="tag-filter-btn cursor-pointer rounded-full bg-sage px-4 py-1.5 text-xs font-semibold text-cream transition-colors"
+          >
+            Todos
+          </button>
+          {allTags.map((tag) => (
+            <button
+              type="button"
+              data-tag={tag}
+              class="tag-filter-btn cursor-pointer rounded-full border border-sand-dark bg-white px-4 py-1.5 text-xs font-medium text-sage-muted transition-colors hover:border-sage/40 hover:text-sage"
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="articles-grid">
+        {articles.map((article) => (
+          <div class="article-item" data-tags={JSON.stringify(article.data.tags)}>
+            <ArticleCard
+              article={article}
+              reviewer={article.data.reviewedBySlug ? professionalBySlug.get(article.data.reviewedBySlug) : undefined}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.tag-filter-btn');
+    const items = document.querySelectorAll<HTMLElement>('.article-item');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.tag ?? 'all';
+
+        buttons.forEach((b) => {
+          const isCurrent = b === btn;
+          b.className = isCurrent
+            ? 'tag-filter-btn cursor-pointer rounded-full bg-sage px-4 py-1.5 text-xs font-semibold text-cream transition-colors'
+            : 'tag-filter-btn cursor-pointer rounded-full border border-sand-dark bg-white px-4 py-1.5 text-xs font-medium text-sage-muted transition-colors hover:border-sage/40 hover:text-sage';
+        });
+
+        items.forEach((item) => {
+          const tags: string[] = JSON.parse(item.dataset.tags ?? '[]');
+          const visible = selected === 'all' || tags.includes(selected);
+          item.classList.toggle('hidden', !visible);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

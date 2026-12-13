@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta de Brújula Mental con tonos funcionales para fondos y texto. */
+  --color-cream: #f5e8db;
+  --color-sand: #eee0d1;
+  --color-sand-dark: #dfcebc;
+  --color-sage: #143a4b;
+  --color-sage-hover: #245063;
+  --color-sage-dark: #102d3a;
+  --color-sage-light: #efd7b6;
+  --color-sage-muted: #485e66;
+  --color-ink: #202f35;
+  --color-ochre: #d3963f;
+  --color-terracotta: #7c521c;
+  --color-terracotta-dark: #624017;
+  --color-terracotta-soft: #f0c78e;
+
+  /* Tipografías exactas de psikia.webflow.io */
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-display: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
+  h1 {
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+  }
+
+  h2 {
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  h3 {
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-light);
+    color: var(--color-sage);
+  }
+}
+
+.eyebrow-psikia {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-terracotta);
+  letter-spacing: 0.01em;
+}
+
+/* Botón estilo Psikia con chip circular diagonal */
+.psikia-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  border-radius: 9999px;
+  padding: 0.4375rem 0.4375rem 0.4375rem 1.375rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.psikia-btn-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.psikia-btn:hover .psikia-btn-chip {
+  transform: translate(1px, -1px) scale(1.04);
+}
+
+/* Paneles horizontales expansivos de Servicios (desktop) */
+@media (min-width: 1024px) {
+  .services-panels-flex {
+    display: flex;
+    gap: 1.25rem;
+    height: 31rem;
+  }
+
+  .services-panel-item {
+    flex: 1 1 0%;
+    transition: flex 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .services-panel-item:hover {
+    flex: 1.55 1 0%;
+  }
+}
+
+/* Estilo editorial limpio para artículos en Markdown */
+.prose-psikia {
+  color: var(--color-ink);
+  line-height: 1.75;
+  font-size: 1.0625rem;
+}
+
+.prose-psikia h2 {
+  font-family: var(--font-display);
+  color: var(--color-sage);
+  font-size: 1.85rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  margin-top: 2.4rem;
+  margin-bottom: 0.9rem;
+  line-height: 1.15;
+}
+
+.prose-psikia h3 {
+  font-family: var(--font-display);
+  color: var(--color-sage);
+  font-size: 1.35rem;
+  font-weight: 500;
+  margin-top: 1.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.prose-psikia p {
+  margin-bottom: 1.25rem;
+}
+
+.prose-psikia ul,
+.prose-psikia ol {
+  margin-bottom: 1.35rem;
+  padding-left: 1.4rem;
+}
+
+.prose-psikia ul {
+  list-style-type: disc;
+}
+
+.prose-psikia ol {
+  list-style-type: decimal;
+}
+
+.prose-psikia li {
+  margin-bottom: 0.45rem;
+}
+
+.prose-psikia blockquote {
+  border-left: 2px solid var(--color-terracotta);
+  background-color: var(--color-sand);
+  padding: 1.15rem 1.35rem;
+  border-radius: 0 1rem 1rem 0;
+  margin: 1.65rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  color: var(--color-sage);
+}
+
+.prose-psikia a {
+  color: var(--color-terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

@@ -1,0 +1,159 @@
+---
+import { render } from 'astro:content';
+import { ArrowLeft, CheckCircle2, Clock, Users } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { siteConfig } from '../../data/site';
+import { getActiveProfessionals, getActiveServices } from '../../lib/content';
+import { sitePath } from '../../lib/site-path';
+
+export async function getStaticPaths() {
+  const services = await getActiveServices();
+  return services.map((service) => ({
+    params: { slug: service.id },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+const professionals = await getActiveProfessionals();
+const assignedProfessionals = professionals.filter((p) =>
+  service.data.professionalSlugs.includes(p.id),
+);
+
+const serviceJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: service.data.title,
+  description: service.data.summary,
+  provider: {
+    '@type': 'MedicalBusiness',
+    name: siteConfig.brandName,
+  },
+  areaServed: siteConfig.office.city,
+};
+---
+
+<BaseLayout
+  title={service.data.title}
+  description={service.data.summary}
+  jsonLd={serviceJsonLd}
+>
+  <section class="py-12 sm:py-20">
+    <div class="mx-auto max-w-5xl px-5 sm:px-8">
+      <a href={sitePath('/servicios')} class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-sage-muted hover:text-sage">
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <span>Volver a servicios</span>
+      </a>
+
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full bg-sage-light px-3.5 py-1 text-xs font-semibold text-sage">
+            <span>{service.data.modality}</span>
+          </div>
+
+          <h1 class="font-display text-4xl font-medium text-sage sm:text-5xl">
+            {service.data.title}
+          </h1>
+
+          <p class="text-lg leading-relaxed text-sage-muted">
+            {service.data.summary}
+          </p>
+
+          <div class="rounded-3xl border border-sand-dark bg-white p-6 space-y-4">
+            <h2 class="font-display text-xl font-medium text-sage">¿Qué incluye este acompañamiento?</h2>
+            <ul class="space-y-2.5">
+              {service.data.highlights.map((item) => (
+                <li class="flex items-start gap-2.5 text-sm text-ink/90">
+                  <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="prose-psikia pt-2">
+            <Content />
+          </div>
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-28 lg:col-span-5">
+          <div class="rounded-3xl border border-sand-dark bg-white p-7 shadow-xs space-y-5">
+            <h2 class="font-display text-2xl font-medium text-sage">Detalles de la sesión</h2>
+
+            <div class="space-y-3 border-y border-sand-dark/70 py-4 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-sage-muted">
+                  <Users class="h-4 w-4 text-terracotta" aria-hidden="true" />
+                  Público
+                </span>
+                <span class="font-medium text-ink">{service.data.audience}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-sage-muted">
+                  <Clock class="h-4 w-4 text-terracotta" aria-hidden="true" />
+                  Duración
+                </span>
+                <span class="font-medium text-ink">{service.data.durationMinutes} minutos</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sage-muted">Sesión Virtual</span>
+                <span class="text-base font-semibold text-sage">{service.data.priceVirtual}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sage-muted">Sesión Presencial ({siteConfig.office.neighborhood})</span>
+                <span class="text-base font-semibold text-sage">{service.data.priceInPerson}</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <WhatsAppButton
+                label="Consultar modalidad virtual"
+                service={service.data.title}
+                modality="Virtual"
+                variant="primary"
+                trackLabel="whatsapp_service_virtual"
+                source={`Servicio: ${service.data.title}`}
+                class="w-full"
+              />
+              <WhatsAppButton
+                label="Consultar modalidad presencial"
+                service={service.data.title}
+                modality="Presencial"
+                variant="outline"
+                trackLabel="whatsapp_service_presencial"
+                source={`Servicio: ${service.data.title}`}
+                class="w-full"
+              />
+            </div>
+
+            <p class="text-xs leading-relaxed text-sage-muted">
+              {siteConfig.cancellationPolicy}
+            </p>
+          </div>
+
+          {assignedProfessionals.length > 0 && (
+            <div class="rounded-3xl border border-sand-dark bg-sand/70 p-6 space-y-4">
+              <h3 class="font-display text-lg font-medium text-sage">
+                {assignedProfessionals.length > 1 ? 'Profesionales que atienden este servicio' : 'Atendido por'}
+              </h3>
+              {assignedProfessionals.map((p) => (
+                <a
+                  href={sitePath(professionals.length > 1 ? `/profesionales/${p.id}` : '/sobre-mi')}
+                  class="flex items-center gap-3 rounded-2xl bg-white p-3 transition-colors hover:bg-cream"
+                >
+                  <img src={sitePath(p.data.photo)} alt="" class="h-12 w-12 rounded-xl object-cover" />
+                  <div>
+                    <p class="text-sm font-semibold text-sage">{p.data.name}</p>
+                    <p class="text-xs text-sage-muted">{p.data.colegiatura}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

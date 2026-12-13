@@ -1,0 +1,149 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { siteConfig } from '../data/site';
+import { getActiveProfessionals } from '../lib/content';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  canonicalPath?: string;
+  noindex?: boolean;
+  transparentHeader?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  ogImage = siteConfig.seo.defaultOgImage,
+  ogType = 'website',
+  canonicalPath,
+  noindex = false,
+  transparentHeader = false,
+  jsonLd,
+} = Astro.props;
+
+const professionals = await getActiveProfessionals();
+const isMultiProfessional = professionals.length > 1;
+const { brandName } = siteConfig;
+
+const siteOrigin = Astro.site ?? Astro.url;
+const siteHome = new URL(sitePath('/'), siteOrigin).href;
+const canonicalUrl = new URL(canonicalPath ? sitePath(canonicalPath) : Astro.url.pathname, siteOrigin).href;
+const absoluteOgImage = new URL(sitePath(ogImage), siteOrigin).href;
+const hideFromSearch = noindex || import.meta.env.PUBLIC_PREVIEW === 'true';
+
+const fullTitle = title === brandName ? title : `${title} | ${brandName}`;
+
+const defaultBusinessJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: brandName,
+  description: siteConfig.description,
+  url: siteHome,
+  telephone: siteConfig.whatsapp.displayPhone,
+  address: {
+    '@type': 'PostalAddress',
+    ...(siteConfig.office.address && { streetAddress: siteConfig.office.address }),
+    addressLocality: siteConfig.office.neighborhood,
+    addressRegion: siteConfig.office.city,
+    addressCountry: siteConfig.office.country,
+  },
+  ...(siteConfig.instagram && { sameAs: [siteConfig.instagram.url] }),
+};
+
+const structuredDataList = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultBusinessJsonLd, ...jsonLd]
+    : [defaultBusinessJsonLd, jsonLd]
+  : [defaultBusinessJsonLd];
+---
+
+<!doctype html>
+<html lang={siteConfig.language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={sitePath('/favicon.svg')} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {hideFromSearch && <meta name="robots" content="noindex, nofollow" />}
+
+    {siteConfig.seo.googleSiteVerification && (
+      <meta name="google-site-verification" content={siteConfig.seo.googleSiteVerification} />
+    )}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:site_name" content={brandName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={absoluteOgImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    <!-- Tipografías exactas de psikia.webflow.io -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+
+    {structuredDataList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    {siteConfig.seo.gaMeasurementId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${siteConfig.seo.gaMeasurementId}`} />
+        <script is:inline define:vars={{ gaId: siteConfig.seo.gaMeasurementId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        </script>
+      </>
+    )}
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-cream text-ink">
+    <Header
+      isMultiProfessional={isMultiProfessional}
+      transparent={transparentHeader}
+    />
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <Footer isMultiProfessional={isMultiProfessional} />
+    <WhatsAppFloat />
+
+    <script>
+      document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target.closest('[data-track]') : null;
+        if (!target) return;
+        const label = target.getAttribute('data-track');
+        if (!label) return;
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', 'channel_click', { event_category: 'engagement', event_label: label });
+        }
+      });
+    </script>
+  </body>
+</html>

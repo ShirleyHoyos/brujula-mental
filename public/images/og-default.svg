@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F5E8DB"/>
+  <circle cx="980" cy="140" r="220" fill="#D3963F" fill-opacity="0.32"/>
+  <circle cx="180" cy="520" r="240" fill="#EEE0D1"/>
+  <rect x="90" y="90" width="1020" height="450" rx="32" fill="#FFFFFF" fill-opacity="0.72" stroke="#DFCEBC" stroke-width="2"/>
+  <text x="150" y="260" fill="#143A4B" font-family="Georgia, serif" font-size="72" font-weight="600">Brújula Mental</text>
+  <text x="150" y="335" fill="#485E66" font-family="system-ui, sans-serif" font-size="32">Psicología para adultos · Atención virtual y presencial</text>
+  <rect x="150" y="400" width="290" height="56" rx="28" fill="#143A4B"/>
+  <text x="295" y="436" text-anchor="middle" fill="#F5E8DB" font-family="system-ui, sans-serif" font-size="22" font-weight="600">Agenda tu primera cita</text>
+</svg>

@@ -1,0 +1,16 @@
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  site: process.env.SITE_URL || 'https://tu-dominio-psicologia.com',
+  base: process.env.BASE_PATH || '/',
+  integrations: [
+    sitemap({
+      filter: (page) => !page.includes('/404'),
+    }),
+  ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});

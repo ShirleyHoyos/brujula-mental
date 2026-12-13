@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import { ArrowLeft, Calendar, Clock, ShieldCheck } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import { siteConfig } from '../../data/site';
+import { formatSpanishDate, getActiveProfessionals, getPublishedArticles } from '../../lib/content';
+import { sitePath } from '../../lib/site-path';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const professionals = await getActiveProfessionals();
+const professionalBySlug = new Map(professionals.map((p) => [p.id, p]));
+
+const author = professionalBySlug.get(article.data.authorSlug);
+const reviewer = article.data.reviewedBySlug
+  ? professionalBySlug.get(article.data.reviewedBySlug)
+  : author;
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: article.data.title,
+  description: article.data.description,
+  datePublished: article.data.pubDate.toISOString(),
+  dateModified: (article.data.updatedDate ?? article.data.pubDate).toISOString(),
+  author: {
+    '@type': 'Person',
+    name: author?.data.name ?? siteConfig.brandName,
+  },
+};
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.description}
+  ogType="article"
+  ogImage={article.data.coverImage ?? siteConfig.seo.defaultOgImage}
+  jsonLd={articleJsonLd}
+>
+  <article class="py-12 sm:py-20">
+    <div class="mx-auto max-w-3xl px-5 sm:px-8">
+      <a href={sitePath('/articulos')} class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-sage-muted hover:text-sage">
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <span>Volver a artículos</span>
+      </a>
+
+      <header class="space-y-5">
+        <div class="flex flex-wrap items-center gap-2.5 text-xs text-sage-muted">
+          {article.data.tags.map((tag) => (
+            <span class="rounded-full bg-sage-light px-3 py-1 font-semibold text-sage">{tag}</span>
+          ))}
+          <span class="inline-flex items-center gap-1">
+            <Calendar class="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+            {formatSpanishDate(article.data.pubDate)}
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <Clock class="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+            {article.data.readingTime}
+          </span>
+        </div>
+
+        <h1 class="font-display text-3xl leading-tight font-medium text-sage sm:text-5xl">
+          {article.data.title}
+        </h1>
+
+        <p class="text-lg leading-relaxed text-sage-muted">
+          {article.data.description}
+        </p>
+
+        {reviewer && (
+          <div class="flex items-center gap-3.5 rounded-2xl border border-sand-dark bg-sand/60 p-4">
+            <img
+              src={sitePath(reviewer.data.photo)}
+              alt=""
+              class="h-12 w-12 rounded-xl object-cover"
+            />
+            <div class="text-xs sm:text-sm">
+              <p class="inline-flex items-center gap-1.5 font-semibold text-sage">
+                <ShieldCheck class="h-4 w-4 text-terracotta" aria-hidden="true" />
+                Revisado por {reviewer.data.name}
+              </p>
+              <p class="text-sage-muted">{reviewer.data.role} · {reviewer.data.colegiatura}</p>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {article.data.coverImage && (
+        <div class="my-8 overflow-hidden rounded-3xl border border-sand-dark bg-sand">
+          <img
+            src={sitePath(article.data.coverImage)}
+            alt={article.data.title}
+            class="aspect-[16/9] w-full object-cover"
+          />
+        </div>
+      )}
+
+      <div class="prose-psikia mt-8">
+        <Content />
+      </div>
+
+      <footer class="mt-14 rounded-3xl border border-sand-dark bg-sand/70 p-7 sm:p-9">
+        <h2 class="font-display text-2xl font-medium text-sage">
+          ¿Te identificaste con lo que leíste?
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-sage-muted sm:text-base">
+          Si sientes que este tema resuena con tu momento actual, podemos conversarlo en una primera sesión de {siteConfig.sessionDurationDefault} minutos (virtual o presencial).
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <WhatsAppButton
+            label="Consultar por WhatsApp"
+            variant="primary"
+            trackLabel="whatsapp_article_cta"
+            source={`Artículo: ${article.data.title}`}
+          />
+          <a
+            href={sitePath('/agendar')}
+            class="inline-flex items-center justify-center rounded-full border border-sage/30 bg-white px-5 py-3 text-sm font-medium text-sage hover:bg-cream"
+          >
+            Ir al formulario de cita
+          </a>
+        </div>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>

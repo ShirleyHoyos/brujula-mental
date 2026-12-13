@@ -1,0 +1,6 @@
+| Color | HEX | Uso |
+|---|---|---|
+| Azul petróleo | `#143A4B` | Texto, contorno y parte de la aguja |
+| Dorado ocre | `#D3963F` | Aguja, Ψ y acentos del nombre |
+| Crema cálido | `#F5E8DB` | Fondo de la versión elegida |
+| Blanco | `#FFFFFF` | Fondo alternativo |

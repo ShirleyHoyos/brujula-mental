@@ -1,0 +1,121 @@
+---
+import { render } from 'astro:content';
+import { Award, CheckCircle2, GraduationCap, MapPin, Video } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { siteConfig } from '../data/site';
+import { getActiveProfessionals } from '../lib/content';
+import { sitePath } from '../lib/site-path';
+
+const professionals = await getActiveProfessionals();
+const primary = professionals[0];
+const { Content } = primary ? await render(primary) : { Content: null };
+
+const personJsonLd = primary
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: primary.data.name,
+      jobTitle: primary.data.role,
+      description: primary.data.shortBio,
+      knowsLanguage: primary.data.languages,
+      ...(siteConfig.instagram && { sameAs: [siteConfig.instagram.url] }),
+    }
+  : undefined;
+---
+
+<BaseLayout
+  title="Sobre mí"
+  description={primary?.data.shortBio ?? siteConfig.description}
+  ogType="profile"
+  jsonLd={personJsonLd}
+>
+  {primary && (
+    <section class="py-12 sm:py-20">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <div class="grid items-start gap-12 lg:grid-cols-12">
+          <div class="space-y-6 lg:sticky lg:top-28 lg:col-span-5">
+            <div class="overflow-hidden rounded-[2rem] border border-sand-dark bg-white p-2.5 shadow-sm">
+              <img
+                src={sitePath(primary.data.photo)}
+                alt=""
+                class="aspect-[4/4.6] w-full rounded-[1.5rem] object-cover"
+              />
+            </div>
+
+            <div class="rounded-3xl border border-sand-dark bg-sand/70 p-6 space-y-4">
+              <div class="flex items-center gap-2 text-xs font-semibold text-terracotta uppercase tracking-wide">
+                <Award class="h-4 w-4" aria-hidden="true" />
+                <span>Credenciales y atención</span>
+              </div>
+              <p class="text-sm font-semibold text-sage">{primary.data.colegiatura}</p>
+              <p class="text-sm text-sage-muted">{primary.data.experienceYears}</p>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                {primary.data.modalities.map((mod) => (
+                  <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-sage">
+                    {mod === 'Virtual' ? <Video class="h-3.5 w-3.5 text-terracotta" /> : <MapPin class="h-3.5 w-3.5 text-terracotta" />}
+                    {mod}
+                  </span>
+                ))}
+              </div>
+
+              <WhatsAppButton
+                label="Agendar con ella por WhatsApp"
+                variant="primary"
+                trackLabel="whatsapp_sobre_mi"
+                source="Página Sobre mí"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-8 lg:col-span-7">
+            <div>
+              <p class="eyebrow-psikia">Presentación profesional</p>
+              <h1 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+                {primary.data.name}
+              </h1>
+              <p class="mt-2 text-lg text-sage-muted">{primary.data.role}</p>
+            </div>
+
+            <p class="rounded-2xl border-l-4 border-terracotta bg-sand/60 p-5 text-base leading-relaxed text-ink">
+              {primary.data.headline}
+            </p>
+
+            <div class="prose-psikia">
+              <p>{primary.data.approach}</p>
+              {Content && <Content />}
+            </div>
+
+            <div class="rounded-3xl border border-sand-dark bg-white p-6 sm:p-8 space-y-5">
+              <div class="flex items-center gap-2.5">
+                <GraduationCap class="h-5 w-5 text-terracotta" aria-hidden="true" />
+                <h2 class="font-display text-2xl font-medium text-sage">Formación académica</h2>
+              </div>
+              <ul class="space-y-3">
+                {primary.data.education.map((edu) => (
+                  <li class="flex items-start gap-3 text-sm text-sage-muted sm:text-base">
+                    <CheckCircle2 class="mt-1 h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
+                    <span>{edu}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="rounded-3xl border border-sand-dark bg-white p-6 sm:p-8 space-y-4">
+              <h2 class="font-display text-2xl font-medium text-sage">Temas frecuentes en consulta</h2>
+              <div class="flex flex-wrap gap-2.5">
+                {primary.data.specialties.map((spec) => (
+                  <span class="rounded-full bg-sage-light px-4 py-1.5 text-sm font-medium text-sage">
+                    {spec}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>

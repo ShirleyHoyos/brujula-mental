@@ -1,0 +1,47 @@
+---
+import { ArrowUpRight, Clock } from 'lucide-astro';
+import type { ServiceEntry } from '../lib/content';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  service: ServiceEntry;
+}
+
+const { service } = Astro.props;
+---
+
+<article class="group flex h-full flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-7 transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-md">
+  <div>
+    <div class="mb-5 flex items-center justify-between gap-3">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1 text-xs font-medium text-sage-muted">
+        <Clock class="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+        {service.data.durationMinutes} min · {service.data.modality}
+      </span>
+    </div>
+
+    <h3 class="text-2xl font-normal text-sage">
+      <a href={sitePath(`/servicios/${service.id}`)} class="hover:underline decoration-terracotta underline-offset-4">
+        {service.data.title}
+      </a>
+    </h3>
+
+    <p class="mt-3 text-sm leading-relaxed text-sage-muted">
+      {service.data.summary}
+    </p>
+  </div>
+
+  <div class="mt-6 border-t border-sand-dark pt-5">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-sage-muted">
+      <span>Virtual: <strong class="text-sm font-semibold text-ink">{service.data.priceVirtual}</strong></span>
+      <span>Presencial: <strong class="text-sm font-semibold text-ink">{service.data.priceInPerson}</strong></span>
+    </div>
+
+    <a
+      href={sitePath(`/servicios/${service.id}`)}
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-sage transition-colors group-hover:text-terracotta"
+    >
+      <span>Explorar servicio</span>
+      <ArrowUpRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+    </a>
+  </div>
+</article>

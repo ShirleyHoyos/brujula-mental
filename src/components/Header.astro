@@ -1,0 +1,171 @@
+---
+import { ArrowUpRight, Menu, X } from 'lucide-astro';
+import { siteConfig } from '../data/site';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  isMultiProfessional?: boolean;
+  transparent?: boolean;
+}
+
+const { isMultiProfessional = false, transparent = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/servicios', label: 'Servicios' },
+  {
+    href: isMultiProfessional ? '/profesionales' : '/sobre-mi',
+    label: isMultiProfessional ? 'Equipo' : 'Sobre mí',
+  },
+  { href: '/articulos', label: 'Artículos' },
+  { href: '/#preguntas-frecuentes', label: 'Preguntas' },
+];
+
+---
+
+<header
+  id="site-header"
+  data-transparent={transparent ? 'true' : 'false'}
+  class:list={[
+    'z-40 w-full transition-colors duration-300',
+    transparent
+      ? 'fixed top-0 left-0 border-b border-white/15 bg-sage-dark/30 text-cream backdrop-blur-md'
+      : 'sticky top-0 border-b border-sand-dark bg-cream/92 text-ink backdrop-blur-md',
+  ]}
+>
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
+    <a
+      href={sitePath('/')}
+      class="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta"
+    >
+      <img
+        src={sitePath('/favicon.svg')}
+        alt=""
+        width="40"
+        height="40"
+        class="shrink-0 transition-transform duration-200 motion-safe:group-hover:scale-105"
+      />
+      <span class="text-lg font-semibold tracking-tight">{siteConfig.brandName}</span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex" aria-label="Navegación principal">
+      {navLinks.map((link) => {
+        const isActive = !link.href.includes('#') && currentPath.startsWith(sitePath(link.href));
+        return (
+          <a
+            href={sitePath(link.href)}
+            class:list={[
+              'text-sm font-medium transition-opacity hover:opacity-75',
+              isActive && 'underline decoration-ochre decoration-2 underline-offset-8',
+            ]}
+          >
+            {link.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="hidden items-center gap-3 md:flex">
+      <a
+        href={sitePath('/agendar')}
+        class:list={[
+          'psikia-btn text-sm',
+          transparent
+            ? 'bg-cream text-sage hover:bg-white'
+            : 'bg-sage text-cream hover:bg-sage-hover',
+        ]}
+      >
+        <span>Agendar cita</span>
+        <span
+          class:list={[
+            'psikia-btn-chip',
+            transparent ? 'bg-sage text-cream' : 'bg-cream text-sage',
+          ]}
+          aria-hidden="true"
+        >
+          <ArrowUpRight class="h-4 w-4" />
+        </span>
+      </a>
+    </div>
+
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Abrir menú"
+      class="inline-flex items-center justify-center rounded-full border border-current/25 p-2.5 md:hidden"
+    >
+      <Menu id="icon-menu" class="h-5 w-5" aria-hidden="true" />
+      <X id="icon-close" class="hidden h-5 w-5" aria-hidden="true" />
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-sand-dark bg-cream px-5 py-5 text-ink md:hidden">
+    <nav class="flex flex-col gap-2" aria-label="Navegación móvil">
+      <a href={sitePath('/')} class="rounded-xl px-3 py-2.5 text-base font-medium hover:bg-sand">Inicio</a>
+      {navLinks.map((link) => (
+        <a
+          href={sitePath(link.href)}
+          class="rounded-xl px-3 py-2.5 text-base font-medium hover:bg-sand"
+        >
+          {link.label}
+        </a>
+      ))}
+      <a
+        href={sitePath('/agendar')}
+        class="psikia-btn mt-3 bg-sage text-cream"
+      >
+        <span>Agendar primera cita</span>
+        <span class="psikia-btn-chip bg-cream text-sage" aria-hidden="true">
+          <ArrowUpRight class="h-4 w-4" />
+        </span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconMenu = document.getElementById('icon-menu');
+  const iconClose = document.getElementById('icon-close');
+
+  if (header?.dataset.transparent === 'true') {
+    const syncHeader = () => {
+      if (window.scrollY > 80) {
+        header.classList.remove('bg-sage-dark/30', 'text-cream', 'border-white/15');
+        header.classList.add('bg-cream/95', 'text-ink', 'border-sand-dark');
+      } else {
+        header.classList.add('bg-sage-dark/30', 'text-cream', 'border-white/15');
+        header.classList.remove('bg-cream/95', 'text-ink', 'border-sand-dark');
+      }
+    };
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+  }
+
+  function setMobileMenuOpen(isOpen: boolean) {
+    toggleBtn?.setAttribute('aria-expanded', String(isOpen));
+    toggleBtn?.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
+    mobileMenu?.classList.toggle('hidden', !isOpen);
+    iconMenu?.classList.toggle('hidden', isOpen);
+    iconClose?.classList.toggle('hidden', !isOpen);
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    setMobileMenuOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+      setMobileMenuOpen(false);
+      toggleBtn.focus();
+    }
+  });
+
+  mobileMenu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMobileMenuOpen(false));
+  });
+</script>

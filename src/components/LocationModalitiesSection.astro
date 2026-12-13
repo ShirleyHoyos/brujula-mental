@@ -1,0 +1,124 @@
+---
+import { Video, MapPin, CalendarClock, ShieldAlert, ExternalLink } from 'lucide-astro';
+import { siteConfig } from '../data/site';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+const { address, reference, mapsUrl, neighborhood, city, country } = siteConfig.office;
+const districtQuery = new URLSearchParams({ api: '1', query: `${neighborhood}, ${city}, ${country}` });
+const mapHref = mapsUrl || `https://www.google.com/maps/search/?${districtQuery}`;
+const mapLabel = mapsUrl ? 'Abrir en Google Maps' : `Ver ${neighborhood} en Google Maps`;
+---
+
+<section class="py-20 sm:py-28">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <div class="max-w-2xl">
+      <p class="eyebrow-psikia">Dos modalidades</p>
+      <h2 class="mt-2 text-4xl font-normal text-sage sm:text-5xl">
+        Virtual o presencial, el mismo cuidado
+      </h2>
+      <p class="mt-3 text-base text-sage-muted">
+        Eliges el formato que mejor se adapte a tu semana manteniendo la misma privacidad y duración clínica.
+      </p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <!-- Virtual -->
+      <div class="flex flex-col justify-between rounded-[1.25rem] border border-sand-dark bg-white p-8 sm:p-10">
+        <div>
+          <div class="mb-6 flex items-center justify-between">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-sage">
+              <Video class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span class="rounded-full bg-cream px-3.5 py-1 text-xs font-medium text-sage-muted">
+              Videollamada privada
+            </span>
+          </div>
+          <h3 class="text-3xl font-normal text-sage">Sesiones virtuales</h3>
+          <p class="mt-3 text-sm leading-relaxed text-sage-muted sm:text-base">
+            Conéctate desde tu casa u oficina en un entorno tranquilo, ahorrando traslados y con horarios flexibles.
+          </p>
+          <ul class="mt-5 space-y-2 text-sm text-ink/85">
+            <li>• {siteConfig.sessionDurationDefault} minutos por sesión.</li>
+            <li>• Enlace privado enviado al confirmar tu cita.</li>
+          </ul>
+        </div>
+        <div class="mt-8 border-t border-sand-dark pt-6">
+          <WhatsAppButton
+            label="Reservar virtual"
+            modality="Virtual"
+            variant="outline"
+            trackLabel="whatsapp_modality_virtual"
+            source="Modalidad Virtual"
+          />
+        </div>
+      </div>
+
+      <!-- Presencial -->
+      <div class="flex flex-col justify-between rounded-[1.25rem] bg-sage p-8 text-cream sm:p-10">
+        <div>
+          <div class="mb-6 flex items-center justify-between">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-cream">
+              <MapPin class="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span class="rounded-full bg-white/10 px-3.5 py-1 text-xs font-medium text-cream">
+              {neighborhood}, {city}
+            </span>
+          </div>
+          <h3 class="text-3xl font-normal text-white">Sesiones presenciales</h3>
+          <p class="mt-3 text-sm leading-relaxed text-cream/80 sm:text-base">
+            Atención con cita previa, según disponibilidad.
+          </p>
+          <div class="mt-5 space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
+            {address && <p class="font-medium text-white">{address}</p>}
+            {reference && <p class="text-xs text-cream/75">{reference}</p>}
+            <a
+              href={mapHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-xs font-medium text-terracotta-soft underline underline-offset-4 hover:text-white"
+            >
+              <span>{mapLabel}</span>
+              <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <div class="mt-8 border-t border-white/15 pt-6">
+          <WhatsAppButton
+            label="Reservar presencial"
+            modality="Presencial"
+            variant="light"
+            trackLabel="whatsapp_modality_presencial"
+            source="Consultorio Presencial"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-6 rounded-[1.25rem] border border-sand-dark bg-sand/55 p-6 sm:p-8 lg:grid-cols-2">
+      <div class="flex items-start gap-4">
+        <CalendarClock class="mt-1 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+        <div>
+          <h3 class="text-xl font-normal text-sage">Horarios de atención</h3>
+          <ul class="mt-2 space-y-1.5 text-sm text-sage-muted">
+            {siteConfig.schedules.map((s) => (
+              <li>
+                <strong class="font-medium text-ink">{s.days}:</strong> {s.hours}
+                <span class="block text-xs">{s.note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <ShieldAlert class="mt-1 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />
+        <div>
+          <h3 class="text-xl font-normal text-sage">Condiciones de cancelación</h3>
+          <p class="mt-2 text-sm leading-relaxed text-sage-muted">
+            {siteConfig.cancellationPolicy}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

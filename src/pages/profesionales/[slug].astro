@@ -1,0 +1,107 @@
+---
+import { render } from 'astro:content';
+import { ArrowLeft, Award, CheckCircle2, GraduationCap } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import { getActiveProfessionals, getActiveServices } from '../../lib/content';
+import { sitePath } from '../../lib/site-path';
+
+export async function getStaticPaths() {
+  const professionals = await getActiveProfessionals();
+  return professionals.map((person) => ({
+    params: { slug: person.id },
+    props: { person },
+  }));
+}
+
+const { person } = Astro.props;
+const { Content } = await render(person);
+const allServices = await getActiveServices();
+const relatedServices = allServices.filter((s) =>
+  s.data.professionalSlugs.includes(person.id),
+);
+---
+
+<BaseLayout
+  title={person.data.name}
+  description={person.data.shortBio}
+  ogType="profile"
+>
+  <section class="py-12 sm:py-20">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <a href={sitePath('/profesionales')} class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-sage-muted hover:text-sage">
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <span>Volver a profesionales</span>
+      </a>
+
+      <div class="grid items-start gap-12 lg:grid-cols-12">
+        <div class="space-y-5 lg:col-span-5">
+          <div class="overflow-hidden rounded-[2rem] border border-sand-dark bg-white p-2.5 shadow-sm">
+            <img
+              src={sitePath(person.data.photo)}
+              alt=""
+              class="aspect-[4/4.5] w-full rounded-[1.5rem] object-cover"
+            />
+          </div>
+
+          <div class="rounded-3xl border border-sand-dark bg-sand/70 p-6 space-y-3">
+            <p class="inline-flex items-center gap-2 text-xs font-semibold text-terracotta uppercase">
+              <Award class="h-4 w-4" aria-hidden="true" />
+              {person.data.colegiatura}
+            </p>
+            <p class="text-sm text-sage-muted">Experiencia: {person.data.experienceYears}</p>
+            <p class="text-sm text-sage-muted">Idiomas: {person.data.languages.join(', ')}</p>
+            <WhatsAppButton
+              label={`Agendar con ${person.data.name.split(' ')[1] ?? person.data.name}`}
+              variant="primary"
+              source={`Perfil ${person.data.name}`}
+              class="w-full"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-8 lg:col-span-7">
+          <div>
+            <h1 class="font-display text-4xl font-medium text-sage sm:text-5xl">{person.data.name}</h1>
+            <p class="mt-2 text-lg font-medium text-sage-muted">{person.data.role}</p>
+          </div>
+
+          <p class="rounded-2xl border-l-4 border-terracotta bg-sand/60 p-5 text-base leading-relaxed text-ink">
+            {person.data.approach}
+          </p>
+
+          <div class="prose-psikia">
+            <Content />
+          </div>
+
+          <div class="rounded-3xl border border-sand-dark bg-white p-6 space-y-4">
+            <h2 class="font-display flex items-center gap-2 text-2xl font-medium text-sage">
+              <GraduationCap class="h-5 w-5 text-terracotta" aria-hidden="true" />
+              Formación
+            </h2>
+            <ul class="space-y-2.5">
+              {person.data.education.map((item) => (
+                <li class="flex items-start gap-2.5 text-sm text-sage-muted">
+                  <CheckCircle2 class="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {relatedServices.length > 0 && (
+            <div class="space-y-5 pt-4">
+              <h2 class="font-display text-2xl font-medium text-sage">Servicios que atiende</h2>
+              <div class="grid gap-5 sm:grid-cols-2">
+                {relatedServices.map((service) => (
+                  <ServiceCard service={service} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

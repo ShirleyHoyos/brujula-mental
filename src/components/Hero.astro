@@ -1,0 +1,108 @@
+---
+import { ArrowUpRight, ShieldCheck, MapPin, Video } from 'lucide-astro';
+import { siteConfig } from '../data/site';
+import type { ProfessionalEntry } from '../lib/content';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  leadProfessional?: ProfessionalEntry;
+  isMultiProfessional?: boolean;
+}
+
+const { leadProfessional, isMultiProfessional = false } = Astro.props;
+---
+
+<section class="relative flex min-h-[92svh] flex-col justify-end overflow-hidden bg-sage-dark pt-28 pb-12 text-cream sm:pb-16">
+  <!-- Fondo fotográfico editorial estilo Psikia -->
+  <img
+    src={sitePath('/images/hero-therapy.jpg')}
+    alt="Consultorio psicológico luminoso y sereno"
+    class="absolute inset-0 h-full w-full object-cover object-center"
+    loading="eager"
+  />
+  <div
+    class="absolute inset-0 bg-gradient-to-t from-sage-dark/92 via-sage-dark/55 to-sage-dark/35"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
+    <div class="grid items-end gap-10 lg:grid-cols-12">
+      <!-- Titular principal y CTAs -->
+      <div class="fade-up space-y-6 lg:col-span-8">
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-medium text-cream backdrop-blur-md">
+          <ShieldCheck class="h-3.5 w-3.5 text-terracotta-soft" aria-hidden="true" />
+          <span>
+            {isMultiProfessional
+              ? `Atención psicológica para adultos · Virtual y Presencial en ${siteConfig.office.neighborhood}`
+              : `${leadProfessional?.data.name} · ${leadProfessional?.data.colegiatura}`}
+          </span>
+        </div>
+
+        <h1 class="text-5xl font-normal text-cream sm:text-6xl lg:text-[4.5rem]">
+          Haz espacio para lo que sientes
+        </h1>
+
+        <p class="max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg">
+          {leadProfessional?.data.shortBio ?? siteConfig.description}
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5 pt-1">
+          <WhatsAppButton
+            label="Agendar por WhatsApp"
+            variant="light"
+            size="lg"
+            trackLabel="whatsapp_hero"
+            source="Hero principal"
+          />
+
+          <a
+            href={sitePath('/agendar')}
+            class="psikia-btn border border-white/30 bg-white/10 text-cream backdrop-blur-sm hover:bg-white/20"
+          >
+            <span>Completar solicitud</span>
+            <span class="psikia-btn-chip bg-white/15 text-cream" aria-hidden="true">
+              <ArrowUpRight class="h-4 w-4" />
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta flotante derecha estilo Psikia -->
+      {leadProfessional && (
+        <div class="fade-up lg:col-span-4">
+          <a
+            href={sitePath(isMultiProfessional ? '/profesionales' : '/sobre-mi')}
+            class="block rounded-2xl border border-white/15 bg-sage-dark/70 p-5 text-cream backdrop-blur-md transition-colors hover:bg-sage-dark/85"
+          >
+            <div class="flex items-center gap-4">
+              <img
+                src={sitePath(leadProfessional.data.photo)}
+                alt=""
+                class="h-14 w-14 rounded-xl object-cover ring-1 ring-white/20"
+              />
+              <div>
+                <p class="text-sm font-medium text-white">{leadProfessional.data.name}</p>
+                <p class="text-xs text-cream/75">{leadProfessional.data.role}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3.5 text-xs text-cream/85">
+              <span class="inline-flex items-center gap-1.5">
+                <Video class="h-3.5 w-3.5 text-terracotta-soft" aria-hidden="true" />
+                Virtual
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <MapPin class="h-3.5 w-3.5 text-terracotta-soft" aria-hidden="true" />
+                {siteConfig.office.neighborhood}
+              </span>
+              <span class="rounded-full bg-white/15 px-2.5 py-0.5 font-medium text-white">
+                {siteConfig.sessionDurationDefault} min
+              </span>
+            </div>
+          </a>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

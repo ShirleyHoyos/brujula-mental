@@ -1,0 +1,70 @@
+---
+import { ArrowUpRight, Calendar, Clock } from 'lucide-astro';
+import { formatSpanishDate, type ArticleEntry, type ProfessionalEntry } from '../lib/content';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  article: ArticleEntry;
+  reviewer?: ProfessionalEntry;
+}
+
+const { article, reviewer } = Astro.props;
+---
+
+<article class="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-sand-dark bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+  {article.data.coverImage && (
+    <a href={sitePath(`/articulos/${article.id}`)} class="block overflow-hidden bg-sand">
+      <img
+        src={sitePath(article.data.coverImage)}
+        alt={article.data.title}
+        class="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        loading="lazy"
+      />
+    </a>
+  )}
+
+  <div class="flex flex-1 flex-col justify-between p-6">
+    <div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-sage-muted">
+        {article.data.tags.slice(0, 2).map((tag) => (
+          <span class="rounded-full bg-cream px-2.5 py-0.5 font-medium text-terracotta">{tag}</span>
+        ))}
+        <span class="inline-flex items-center gap-1">
+          <Clock class="h-3.5 w-3.5" aria-hidden="true" />
+          {article.data.readingTime}
+        </span>
+      </div>
+
+      <h3 class="mt-3 text-2xl leading-snug font-normal text-sage">
+        <a href={sitePath(`/articulos/${article.id}`)} class="hover:underline decoration-terracotta underline-offset-4">
+          {article.data.title}
+        </a>
+      </h3>
+
+      <p class="mt-2.5 text-sm leading-relaxed text-sage-muted">
+        {article.data.description}
+      </p>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between border-t border-sand-dark pt-4 text-xs text-sage-muted">
+      <span class="inline-flex items-center gap-1.5">
+        <Calendar class="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+        {formatSpanishDate(article.data.pubDate)}
+      </span>
+
+      <a
+        href={sitePath(`/articulos/${article.id}`)}
+        class="inline-flex items-center gap-1 font-medium text-sage group-hover:text-terracotta"
+      >
+        <span>Leer</span>
+        <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+      </a>
+    </div>
+
+    {reviewer && (
+      <p class="mt-2 text-[11px] text-sage-muted">
+        Revisado por {reviewer.data.name}
+      </p>
+    )}
+  </div>
+</article>

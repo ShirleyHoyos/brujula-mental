@@ -1,0 +1,113 @@
+---
+import { ArrowUpRight, Instagram, MapPin } from 'lucide-astro';
+import { buildWhatsAppUrl, siteConfig } from '../data/site';
+import { sitePath } from '../lib/site-path';
+
+interface Props {
+  isMultiProfessional?: boolean;
+}
+
+const { isMultiProfessional = false } = Astro.props;
+const currentYear = new Date().getFullYear();
+const waUrl = buildWhatsAppUrl({ source: 'Pie de página' });
+const { instagram, whatsapp } = siteConfig;
+---
+
+<footer class="overflow-hidden bg-sage-dark text-cream">
+  <div class="mx-auto max-w-7xl px-5 pt-16 pb-8 sm:px-8 sm:pt-24">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="space-y-6 lg:col-span-5">
+        <a href={sitePath('/')} class="inline-flex items-center gap-3">
+          <img src={sitePath('/favicon.svg')} alt="" width="48" height="48" class="shrink-0" />
+          <span class="text-xl font-semibold tracking-tight text-white">{siteConfig.brandName}</span>
+        </a>
+
+        <p class="max-w-sm text-sm leading-relaxed text-sand-dark/80">
+          {siteConfig.description}
+        </p>
+
+        <div class="max-w-sm rounded-2xl border border-white/10 bg-white/5 p-4">
+          <p class="text-xs font-medium text-ochre">¿Necesitas ayuda urgente o de emergencia?</p>
+          <p class="mt-1 text-sm text-cream/90">
+            Este espacio no atiende urgencias médicas. Ante una crisis inmediata, acude al centro de salud más cercano o llama a la línea de emergencia local.
+          </p>
+        </div>
+      </div>
+
+      <!-- Columnas de navegación y contacto -->
+      <div class="grid gap-8 sm:grid-cols-3 lg:col-span-7">
+        <div>
+          <p class="mb-4 text-xs font-semibold tracking-wider text-sand-dark/60 uppercase">Práctica</p>
+          <ul class="space-y-3 text-sm text-sand-dark/85">
+            <li><a href={sitePath('/')} class="hover:text-white">Inicio</a></li>
+            <li>
+              <a href={sitePath(isMultiProfessional ? '/profesionales' : '/sobre-mi')} class="hover:text-white">
+                {isMultiProfessional ? 'Equipo clínico' : 'Sobre mí'}
+              </a>
+            </li>
+            <li><a href={sitePath('/servicios')} class="hover:text-white">Servicios y tarifas</a></li>
+            <li><a href={sitePath('/articulos')} class="hover:text-white">Artículos</a></li>
+            <li><a href={sitePath('/agendar')} class="hover:text-white">Agendar cita</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="mb-4 text-xs font-semibold tracking-wider text-sand-dark/60 uppercase">Atención presencial</p>
+          <ul class="space-y-3 text-sm text-sand-dark/85">
+            <li class="flex items-start gap-2">
+              <MapPin class="mt-0.5 h-4 w-4 shrink-0 text-terracotta-soft" aria-hidden="true" />
+              <span>
+                {siteConfig.office.neighborhood}, {siteConfig.office.city}
+                {siteConfig.office.address && (
+                  <span class="block text-xs text-sand-dark/65">{siteConfig.office.address}</span>
+                )}
+              </span>
+            </li>
+            {siteConfig.schedules.map((s) => (
+              <li class="text-xs text-sand-dark/70">
+                <strong class="text-cream/90">{s.days}:</strong> {s.hours}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <p class="mb-4 text-xs font-semibold tracking-wider text-sand-dark/60 uppercase">Contacto directo</p>
+          <div class="space-y-3">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="whatsapp_footer"
+              class="psikia-btn w-full bg-cream text-sage hover:bg-white"
+            >
+              <span>WhatsApp</span>
+              <span class="psikia-btn-chip bg-sage text-cream" aria-hidden="true">
+                <ArrowUpRight class="h-4 w-4" />
+              </span>
+            </a>
+
+            <p class="text-sm text-sand-dark/85">{whatsapp.displayPhone}</p>
+            {instagram && (
+              <a
+                href={instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="instagram_footer"
+                class="flex items-center gap-2 pt-2 text-sm text-sand-dark/85 hover:text-white"
+              >
+                <Instagram class="h-4 w-4 text-terracotta-soft" aria-hidden="true" />
+                <span>{instagram.handle}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-6 text-xs text-sand-dark/60 sm:flex-row sm:items-center">
+      <p>© {currentYear} {siteConfig.brandName}. Todos los derechos reservados.</p>
+      <a href={sitePath('/privacidad')} class="hover:text-white">Política de privacidad y confidencialidad</a>
+    </div>
+  </div>
+</footer>

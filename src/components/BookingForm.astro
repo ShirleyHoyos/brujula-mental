@@ -1,0 +1,213 @@
+---
+import { MessageCircle, Copy, Check } from 'lucide-astro';
+import { siteConfig } from '../data/site';
+import type { ServiceEntry, ProfessionalEntry } from '../lib/content';
+
+interface Props {
+  services: ServiceEntry[];
+  professionals: ProfessionalEntry[];
+}
+
+const { services, professionals } = Astro.props;
+const cleanPhone = siteConfig.whatsapp.phoneE164.replace(/\D/g, '');
+const showProfessionalSelect = professionals.length > 1;
+---
+
+<form
+  id="booking-form"
+  data-phone={cleanPhone}
+  class="space-y-5 rounded-[1.25rem] border border-sand-dark bg-white p-6 sm:p-9"
+>
+  <div>
+    <p class="eyebrow-psikia">Reserva directa</p>
+    <h2 class="mt-1 text-3xl font-normal text-sage">Solicita tu primera cita</h2>
+    <p class="mt-1.5 text-sm text-sage-muted">
+      Completa estos datos breves y abriremos tu consulta lista en WhatsApp Business para confirmar horario.
+    </p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="bf-name" class="mb-1.5 block text-sm font-medium text-ink">Nombre y apellido *</label>
+      <input
+        id="bf-name"
+        name="name"
+        type="text"
+        required
+        placeholder="Ej. Andrea López"
+        class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+      />
+    </div>
+
+    <div>
+      <label for="bf-modality" class="mb-1.5 block text-sm font-medium text-ink">Modalidad preferida *</label>
+      <select
+        id="bf-modality"
+        name="modality"
+        class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+      >
+        <option value="Virtual (videollamada)">Virtual (videollamada)</option>
+        <option value={`Presencial (${siteConfig.office.neighborhood})`}>
+          Presencial ({siteConfig.office.neighborhood})
+        </option>
+        <option value="Indistinto / Por definir">Indistinto / Por definir</option>
+      </select>
+    </div>
+  </div>
+
+  <div class:list={['grid gap-4', showProfessionalSelect ? 'sm:grid-cols-2' : '']}>
+    <div>
+      <label for="bf-service" class="mb-1.5 block text-sm font-medium text-ink">Motivo o servicio de interés</label>
+      <select
+        id="bf-service"
+        name="service"
+        class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+      >
+        {services.map((service) => (
+          <option value={service.data.title}>{service.data.title}</option>
+        ))}
+        <option value="Consulta general / Orientación inicial">Otro motivo / Orientación inicial</option>
+      </select>
+    </div>
+
+    {showProfessionalSelect && (
+      <div>
+        <label for="bf-professional" class="mb-1.5 block text-sm font-medium text-ink">Profesional</label>
+        <select
+          id="bf-professional"
+          name="professional"
+          class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+        >
+          <option value="Sin preferencia">Sin preferencia</option>
+          {professionals.map((p) => (
+            <option value={p.data.name}>{p.data.name}</option>
+          ))}
+        </select>
+      </div>
+    )}
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for="bf-schedule" class="mb-1.5 block text-sm font-medium text-ink">Franja horaria preferida</label>
+      <select
+        id="bf-schedule"
+        name="schedule"
+        class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+      >
+        <option value="Mañanas (9:00 a. m. – 1:00 p. m.)">Mañanas (9:00 a. m. – 1:00 p. m.)</option>
+        <option value="Tardes (2:00 p. m. – 6:00 p. m.)">Tardes (2:00 p. m. – 6:00 p. m.)</option>
+        <option value="Noches (6:00 p. m. – 8:00 p. m.)">Noches (6:00 p. m. – 8:00 p. m.)</option>
+        <option value="Sábados por la mañana">Sábados por la mañana</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="bf-channel" class="mb-1.5 block text-sm font-medium text-ink">¿Cómo nos conociste?</label>
+      <select
+        id="bf-channel"
+        name="channel"
+        class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+      >
+        <option value="Google">Buscador Google</option>
+        {siteConfig.instagram && <option value="Instagram">Instagram</option>}
+        <option value="Artículo de la web">Artículo de la web</option>
+        <option value="Recomendación">Recomendación</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label for="bf-notes" class="mb-1.5 block text-sm font-medium text-ink">
+      Mensaje breve (opcional)
+    </label>
+    <textarea
+      id="bf-notes"
+      name="notes"
+      rows="3"
+      placeholder="Si deseas, cuéntame brevemente qué te gustaría trabajar o cualquier duda sobre horarios."
+      class="w-full rounded-xl border border-sand-dark bg-cream/60 px-4 py-2.5 text-sm text-ink focus:border-sage focus:bg-white focus:outline-none"
+    ></textarea>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3 pt-1">
+    <button
+      type="submit"
+      data-track="booking_form_whatsapp"
+      class="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-sage-hover sm:flex-none"
+    >
+      <MessageCircle class="h-4 w-4" aria-hidden="true" />
+      <span>Enviar solicitud por WhatsApp</span>
+    </button>
+
+    <button
+      id="copy-summary-btn"
+      type="button"
+      class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-sand-dark bg-sand/70 px-5 py-3.5 text-sm font-medium text-sage transition-colors hover:bg-sand"
+    >
+      <Copy id="copy-icon" class="h-4 w-4" aria-hidden="true" />
+      <Check id="copied-icon" class="hidden h-4 w-4 text-sage" aria-hidden="true" />
+      <span id="copy-label">Copiar mensaje</span>
+    </button>
+  </div>
+
+  <p class="text-xs text-sage-muted">
+    Tu información se usa únicamente para coordinar la disponibilidad de tu cita. No almacenamos datos clínicos en este formulario.
+  </p>
+</form>
+
+<script>
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const copyBtn = document.getElementById('copy-summary-btn');
+  const copyLabel = document.getElementById('copy-label');
+  const copyIcon = document.getElementById('copy-icon');
+  const copiedIcon = document.getElementById('copied-icon');
+
+  function buildMessage(): string {
+    if (!form) return '';
+    const data = new FormData(form);
+    const name = String(data.get('name') ?? '').trim();
+    const modality = String(data.get('modality') ?? '');
+    const service = String(data.get('service') ?? '');
+    const professional = String(data.get('professional') ?? '');
+    const schedule = String(data.get('schedule') ?? '');
+    const channel = String(data.get('channel') ?? '');
+    const notes = String(data.get('notes') ?? '').trim();
+
+    const lines = [
+      `Hola, me gustaría consultar disponibilidad para una cita.`,
+      name ? `• Nombre: ${name}` : '',
+      `• Servicio: ${service}`,
+      professional ? `• Profesional: ${professional}` : '',
+      `• Modalidad: ${modality}`,
+      `• Horario preferido: ${schedule}`,
+      notes ? `• Comentario: ${notes}` : '',
+      `• Canal: ${channel}`,
+    ].filter(Boolean);
+
+    return lines.join('\n');
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const phone = form.dataset.phone ?? '';
+    const message = buildMessage();
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const message = buildMessage();
+    if (!message || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(message);
+    if (copyLabel) copyLabel.textContent = '¡Copiado!';
+    copyIcon?.classList.add('hidden');
+    copiedIcon?.classList.remove('hidden');
+    setTimeout(() => {
+      if (copyLabel) copyLabel.textContent = 'Copiar mensaje';
+      copyIcon?.classList.remove('hidden');
+      copiedIcon?.classList.add('hidden');
+    }, 2200);
+  });
+</script>
