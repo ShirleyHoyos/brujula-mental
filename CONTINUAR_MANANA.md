@@ -11,7 +11,7 @@ Actualizado el 13 de diciembre de 2026.
 
 ## Otros pendientes
 
-- [ ] Confirmar el alcance definitivo de los cuatro servicios actuales y la atención dirigida a adultos.
+- [ ] Confirmar qué servicios y modalidades se ofrecen a cada grupo de edad. La presentación general indica atención a niños, adolescentes, jóvenes y adultos.
 - [ ] Agregar la dirección, la referencia de acceso y el enlace exacto de Google Maps cuando se confirme el consultorio. Se configuran en `office` dentro de [site.ts](src/data/site.ts).
 - [ ] Agregar el usuario y la URL de Instagram cuando se cree la cuenta. El campo `instagram` está preparado en [site.ts](src/data/site.ts).
 

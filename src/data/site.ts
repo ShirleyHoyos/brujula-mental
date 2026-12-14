@@ -51,7 +51,7 @@ export const siteConfig: SiteConfig = {
   teamPracticeTitle: 'Equipo de Psicología Clínica',
   tagline: 'Un espacio seguro, cercano y profesional para cuidar tu bienestar emocional.',
   description:
-    'Atención psicológica para adultos en modalidad virtual y presencial. Acompañamiento profesional basado en evidencia para ansiedad, estrés, duelo y procesos de cambio personal.',
+    'Atención psicológica para niños, adolescentes, jóvenes y adultos en modalidad virtual y presencial. Acompañamiento profesional basado en evidencia para ansiedad, estrés, duelo y procesos de cambio personal.',
   language: 'es',
   locale: 'es_PE',
   currencyLabel: 'S/',
